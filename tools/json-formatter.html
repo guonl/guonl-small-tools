@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON 格式化 - 工具大全</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .header a { color: white; text-decoration: none; font-size: 1.2rem; }
+        .header h1 { font-size: 1.3rem; font-weight: 500; }
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .tool-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #333;
+        }
+        .btn-secondary:hover { background: #e5e7eb; }
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .editor-box {
+            border: 2px solid #e8ecf1;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .editor-header {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-bottom: 1px solid #e8ecf1;
+            font-weight: 500;
+            color: #555;
+            font-size: 0.9rem;
+        }
+        textarea {
+            width: 100%;
+            height: 400px;
+            padding: 15px;
+            border: none;
+            font-size: 0.9rem;
+            resize: vertical;
+            outline: none;
+            font-family: 'Consolas', 'Monaco', monospace;
+            line-height: 1.6;
+        }
+        .output-box {
+            width: 100%;
+            height: 400px;
+            padding: 15px;
+            overflow: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            background: #fafafa;
+        }
+        .json-key { color: #d73a49; }
+        .json-string { color: #032f62; }
+        .json-number { color: #005cc5; }
+        .json-boolean { color: #005cc5; }
+        .json-null { color: #6f42c1; }
+        .error {
+            color: #dc2626;
+            padding: 15px;
+            background: #fee2e2;
+        }
+        @media (max-width: 768px) {
+            .editor-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../home.html">← 返回</a>
+        <h1>JSON 格式化</h1>
+    </div>
+    <div class="container">
+        <div class="tool-box">
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="formatJSON()">格式化</button>
+                <button class="btn btn-secondary" onclick="compressJSON()">压缩</button>
+                <button class="btn btn-secondary" onclick="validateJSON()">校验</button>
+                <button class="btn btn-secondary" onclick="clearAll()">清空</button>
+                <button class="btn btn-secondary" onclick="copyOutput()">复制结果</button>
+                <button class="btn btn-secondary" onclick="loadExample()">示例</button>
+            </div>
+
+            <div class="editor-container">
+                <div class="editor-box">
+                    <div class="editor-header">输入 JSON</div>
+                    <textarea id="input" placeholder="请输入 JSON 数据..."></textarea>
+                </div>
+                <div class="editor-box">
+                    <div class="editor-header">输出结果</div>
+                    <div class="output-box" id="output">
+                        <div style="color:#999; text-align:center; padding-top:150px;">结果将显示在这里</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function syntaxHighlight(json) {
+            if (!json) return '';
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return json.replace(/("(?:[^"\\]|\\.)*")(\s*:\s*)?/g, function(match, str, colon) {
+                if (colon) return '<span class="json-key">' + str + '</span>' + colon;
+                return '<span class="json-string">' + str + '</span>';
+            }).replace(/\b(true|false)\b/g, '<span class="json-boolean">$1</span>')
+              .replace(/\b(null)\b/g, '<span class="json-null">$1</span>')
+              .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="json-number">$1</span>');
+        }
+
+        function formatJSON() {
+            const input = document.getElementById('input').value;
+            const output = document.getElementById('output');
+
+            if (!input.trim()) {
+                output.innerHTML = '<div style="color:#999; text-align:center; padding-top:150px;">请输入 JSON 数据</div>';
+                return;
+            }
+
+            try {
+                const obj = JSON.parse(input);
+                const formatted = JSON.stringify(obj, null, 2);
+                output.innerHTML = '<pre>' + syntaxHighlight(formatted) + '</pre>';
+            } catch (e) {
+                output.innerHTML = '<div class="error">JSON 格式错误: ' + e.message + '</div>';
+            }
+        }
+
+        function compressJSON() {
+            const input = document.getElementById('input').value;
+            const output = document.getElementById('output');
+
+            if (!input.trim()) return;
+
+            try {
+                const obj = JSON.parse(input);
+                const compressed = JSON.stringify(obj);
+                output.innerHTML = '<pre>' + syntaxHighlight(compressed) + '</pre>';
+            } catch (e) {
+                output.innerHTML = '<div class="error">JSON 格式错误: ' + e.message + '</div>';
+            }
+        }
+
+        function validateJSON() {
+            const input = document.getElementById('input').value;
+            const output = document.getElementById('output');
+
+            if (!input.trim()) {
+                output.innerHTML = '<div style="color:#999; text-align:center; padding-top:150px;">请输入 JSON 数据</div>';
+                return;
+            }
+
+            try {
+                JSON.parse(input);
+                output.innerHTML = '<div style="color:#16a34a; padding:20px; text-align:center;">✓ JSON 格式正确</div>';
+            } catch (e) {
+                output.innerHTML = '<div class="error">JSON 格式错误: ' + e.message + '</div>';
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('input').value = '';
+            document.getElementById('output').innerHTML = '<div style="color:#999; text-align:center; padding-top:150px;">结果将显示在这里</div>';
+        }
+
+        function copyOutput() {
+            const output = document.getElementById('output');
+            const text = output.textContent;
+            if (text === '结果将显示在这里' || text === '请输入 JSON 数据') return;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const oldText = btn.textContent;
+                btn.textContent = '已复制!';
+                setTimeout(() => btn.textContent = oldText, 1500);
+            });
+        }
+
+        function loadExample() {
+            const example = {
+                "name": "工具大全",
+                "version": "1.0.0",
+                "tools": [
+                    {"name": "Base64 加解密", "category": "编码"},
+                    {"name": "UUID 生成器", "category": "生成"},
+                    {"name": "MD5 加密", "category": "加密"}
+                ],
+                "active": true,
+                "count": 3
+            };
+            document.getElementById('input').value = JSON.stringify(example, null, 2);
+            formatJSON();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>正则表达式测试 - 工具大全</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .header a { color: white; text-decoration: none; font-size: 1.2rem; }
+        .header h1 { font-size: 1.3rem; font-weight: 500; }
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .tool-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .regex-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        .regex-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e8ecf1;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            font-family: 'Consolas', monospace;
+        }
+        .regex-input input:focus { border-color: #667eea; }
+        .regex-input span {
+            font-size: 1.2rem;
+            color: #666;
+        }
+        .flags {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .flag-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            background: #f3f4f6;
+            border-radius: 6px;
+        }
+        .input-group { margin-bottom: 20px; }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e8ecf1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            resize: vertical;
+            outline: none;
+            font-family: 'Consolas', monospace;
+        }
+        textarea:focus { border-color: #667eea; }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #333;
+        }
+        .btn-secondary:hover { background: #e5e7eb; }
+        .result-box {
+            background: #f8f9fa;
+            border: 2px solid #e8ecf1;
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 100px;
+            line-height: 1.8;
+        }
+        .match {
+            background: #dcfce7;
+            padding: 2px 4px;
+            border-radius: 4px;
+            border: 1px solid #86efac;
+        }
+        .match-num {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 20px;
+            font-size: 0.75rem;
+            margin-right: 4px;
+        }
+        .error {
+            color: #dc2626;
+            padding: 10px;
+            background: #fee2e2;
+            border-radius: 8px;
+        }
+        .success {
+            color: #16a34a;
+            padding: 10px;
+            background: #dcfce7;
+            border-radius: 8px;
+        }
+        .presets {
+            margin-top: 20px;
+        }
+        .presets h3 {
+            margin-bottom: 10px;
+            color: #555;
+        }
+        .preset-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .preset-tag {
+            padding: 6px 14px;
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #2563eb;
+            transition: all 0.2s;
+        }
+        .preset-tag:hover {
+            background: #dbeafe;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../home.html">← 返回</a>
+        <h1>正则表达式测试</h1>
+    </div>
+    <div class="container">
+        <div class="tool-box">
+            <div class="regex-input">
+                <span>/</span>
+                <input type="text" id="pattern" placeholder="输入正则表达式...">
+                <span>/</span>
+                <input type="text" id="flags" value="g" style="width:80px;" placeholder="标志">
+            </div>
+
+            <div class="flags">
+                <div class="flag-item">
+                    <input type="checkbox" id="flagG" checked onchange="updateFlags()">
+                    <label for="flagG">g - 全局匹配</label>
+                </div>
+                <div class="flag-item">
+                    <input type="checkbox" id="flagI" onchange="updateFlags()">
+                    <label for="flagI">i - 忽略大小写</label>
+                </div>
+                <div class="flag-item">
+                    <input type="checkbox" id="flagM" onchange="updateFlags()">
+                    <label for="flagM">m - 多行模式</label>
+                </div>
+                <div class="flag-item">
+                    <input type="checkbox" id="flagS" onchange="updateFlags()">
+                    <label for="flagS">s - 点号匹配换行</label>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>测试文本</label>
+                <textarea id="testText" placeholder="输入要测试的文本..."></textarea>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="testRegex()">测试匹配</button>
+                <button class="btn btn-secondary" onclick="clearAll()">清空</button>
+            </div>
+
+            <div class="result-box" id="result">
+                <div style="color:#999; text-align:center; padding:40px;">输入正则表达式和测试文本后点击"测试匹配"</div>
+            </div>
+
+            <div class="presets">
+                <h3>常用正则</h3>
+                <div class="preset-list">
+                    <span class="preset-tag" onclick="usePreset('^\\d+$')">数字</span>
+                    <span class="preset-tag" onclick="usePreset('^[a-zA-Z]+$')">字母</span>
+                    <span class="preset-tag" onclick="usePreset('^[一-龥]+$')">中文</span>
+                    <span class="preset-tag" onclick="usePreset('^\\w+@[a-zA-Z_]+?\\.[a-zA-Z]{2,3}$')">邮箱</span>
+                    <span class="preset-tag" onclick="usePreset('^1[3-9]\\d{9}$')">手机号</span>
+                    <span class="preset-tag" onclick="usePreset('^(https?://)?([\\da-z\\.-]+)\\.([a-z\\.]{2,6})([/\\w \\.-]*)*/?$')">URL</span>
+                    <span class="preset-tag" onclick="usePreset('^\\d{4}-\\d{2}-\\d{2}$')">日期</span>
+                    <span class="preset-tag" onclick="usePreset('\\b\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\b')">IP 地址</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateFlags() {
+            let flags = '';
+            if (document.getElementById('flagG').checked) flags += 'g';
+            if (document.getElementById('flagI').checked) flags += 'i';
+            if (document.getElementById('flagM').checked) flags += 'm';
+            if (document.getElementById('flagS').checked) flags += 's';
+            document.getElementById('flags').value = flags;
+        }
+
+        function testRegex() {
+            const pattern = document.getElementById('pattern').value;
+            const flags = document.getElementById('flags').value;
+            const text = document.getElementById('testText').value;
+            const result = document.getElementById('result');
+
+            if (!pattern || !text) {
+                result.innerHTML = '<div style="color:#999; text-align:center; padding:40px;">请输入正则表达式和测试文本</div>';
+                return;
+            }
+
+            try {
+                const regex = new RegExp(pattern, flags);
+                const matches = text.match(regex);
+
+                if (!matches) {
+                    result.innerHTML = '<div class="error">未找到匹配</div>';
+                    return;
+                }
+
+                let html = '<div class="success">找到 ' + matches.length + ' 个匹配</div><div style="margin-top:15px;">';
+                let lastIndex = 0;
+                let matchIndex = 0;
+
+                // Reset regex for exec
+                const execRegex = new RegExp(pattern, flags.includes('g') ? flags : flags + 'g');
+                let match;
+
+                while ((match = execRegex.exec(text)) !== null) {
+                    html += escapeHtml(text.slice(lastIndex, match.index));
+                    html += '<span class="match"><span class="match-num">' + (++matchIndex) + '</span>' + escapeHtml(match[0]) + '</span>';
+                    lastIndex = execRegex.lastIndex;
+                    if (match[0] === '') execRegex.lastIndex++;
+                }
+                html += escapeHtml(text.slice(lastIndex));
+                html += '</div>';
+
+                result.innerHTML = html;
+            } catch (e) {
+                result.innerHTML = '<div class="error">正则表达式错误: ' + e.message + '</div>';
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function clearAll() {
+            document.getElementById('pattern').value = '';
+            document.getElementById('testText').value = '';
+            document.getElementById('result').innerHTML = '<div style="color:#999; text-align:center; padding:40px;">输入正则表达式和测试文本后点击"测试匹配"</div>';
+        }
+
+        function usePreset(preset) {
+            document.getElementById('pattern').value = preset;
+        }
+    </script>
+</body>
+</html>

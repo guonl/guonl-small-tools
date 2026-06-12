@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>对照默写本 - Code Compare</title>
+    <style>
+        /* ==================== 主题变量 ==================== */
+        :root {
+            /* 通用暗色基础 */
+            --bg: #1e1e1e;
+            --panel-bg: #252526;
+            --border: #3c3c3c;
+            --text: #d4d4d4;
+            --text-dim: #858585;
+            --header-bg: #2d2d2d;
+            --input-bg: #1e1e1e;
+            --button-hover: #3c3c3c;
+            --scrollbar-bg: #3c3c3c;
+            --scrollbar-thumb: #555;
+            --caret: #569cd6;
+
+            /* 默认主题色（Python - 蓝色系） */
+            --accent: #569cd6;
+            --accent-bg: rgba(86, 156, 214, 0.12);
+            --accent-border: rgba(86, 156, 214, 0.4);
+
+            /* 语法高亮颜色 - Python */
+            --hl-keyword: #569cd6;
+            --hl-builtin: #4ec9b0;
+            --hl-string: #ce9178;
+            --hl-number: #b5cea8;
+            --hl-comment: #6a9955;
+            --hl-function: #dcdcaa;
+            --hl-decorator: #c586c0;
+            --hl-class: #4ec9b0;
+            --hl-operator: #d4d4d4;
+            --hl-self: #569cd6;
+
+            /* 右侧对比 */
+            --green: #4ec9b0;
+            --red: #f44747;
+            --red-bg: rgba(244, 71, 71, 0.25);
+            --green-bg: rgba(78, 201, 176, 0.12);
+
+            /* 状态栏 */
+            --statusbar-ok: #4ec9b0;
+            --statusbar-warn: #f44747;
+        }
+
+        /* ==================== Python 主题 ==================== */
+        [data-theme="python"] {
+            --accent: #569cd6;
+            --accent-bg: rgba(86, 156, 214, 0.12);
+            --accent-border: rgba(86, 156, 214, 0.4);
+            --hl-keyword: #569cd6;
+            --hl-builtin: #4ec9b0;
+            --hl-string: #ce9178;
+            --hl-number: #b5cea8;
+            --hl-comment: #6a9955;
+            --hl-function: #dcdcaa;
+            --hl-decorator: #c586c0;
+            --hl-class: #4ec9b0;
+            --hl-operator: #d4d4d4;
+            --hl-self: #569cd6;
+            --statusbar-ok: #569cd6;
+            --statusbar-warn: #f44747;
+        }
+
+        /* ==================== Java 主题 ==================== */
+        [data-theme="java"] {
+            --accent: #e87944;
+            --accent-bg: rgba(232, 121, 68, 0.12);
+            --accent-border: rgba(232, 121, 68, 0.4);
+            --hl-keyword: #c586c0;
+            --hl-builtin: #4ec9b0;
+            --hl-string: #ce9178;
+            --hl-number: #b5cea8;
+            --hl-comment: #6a9955;
+            --hl-function: #dcdcaa;
+            --hl-decorator: #e87944;
+            --hl-class: #4ec9b0;
+            --hl-operator: #d4d4d4;
+            --hl-self: #c586c0;
+            --statusbar-ok: #e87944;
+            --statusbar-warn: #f44747;
+        }
+
+        /* ==================== Plain Text 主题 ==================== */
+        [data-theme="txt"] {
+            --accent: #8bc34a;
+            --accent-bg: rgba(139, 195, 74, 0.12);
+            --accent-border: rgba(139, 195, 74, 0.4);
+            --hl-keyword: #d4d4d4;
+            --hl-builtin: #d4d4d4;
+            --hl-string: #d4d4d4;
+            --hl-number: #d4d4d4;
+            --hl-comment: #d4d4d4;
+            --hl-function: #d4d4d4;
+            --hl-decorator: #d4d4d4;
+            --hl-class: #d4d4d4;
+            --hl-operator: #d4d4d4;
+            --hl-self: #d4d4d4;
+            --statusbar-ok: #8bc34a;
+            --statusbar-warn: #f44747;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            /* 英文字体优先，中文 fallback 到系统字体 */
+            font-family:
+                'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Cascadia Mono',
+                'SF Mono', 'Consolas', 'Monaco', 'Menlo', 'DejaVu Sans Mono',
+                'Source Code Pro', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', monospace;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 顶部标题栏 */
+        .toolbar {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            user-select: none;
+        }
+        .toolbar-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .toolbar-title .icon { color: var(--accent); font-size: 16px; }
+        .toolbar-right { display: flex; align-items: center; gap: 8px; }
+        .toolbar-center { display: flex; align-items: center; gap: 8px; }
+
+        .tool-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            height: 26px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 0 8px;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+        .tool-btn:hover { background: var(--button-hover); color: var(--text); border-color: var(--text-dim); }
+
+        .font-size-display {
+            font-size: 11px;
+            color: var(--text-dim);
+            min-width: 28px;
+            text-align: center;
+        }
+
+        .lang-select {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            height: 26px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 0 6px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.15s ease;
+        }
+        .lang-select:hover { border-color: var(--text-dim); }
+        .lang-select:focus { border-color: var(--accent); color: var(--text); }
+
+        .theme-dot {
+            display: inline-block;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-right: 4px;
+            transition: background 0.3s;
+        }
+
+        .file-indicator {
+            font-size: 12px;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .file-indicator .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            transition: background 0.3s;
+        }
+
+        /* 主内容区 */
+        .main-container {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        .panel-left, .panel-right {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            overflow: hidden;
+        }
+        .panel-left { flex: 0 0 calc(50% - 3px); }
+        .panel-right { flex: 1; }
+
+        /* 可拖拽分割线 */
+        .divider {
+            width: 6px;
+            background: var(--border);
+            cursor: col-resize;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 10;
+            transition: background 0.15s;
+        }
+        .divider:hover, .divider.dragging {
+            background: var(--accent);
+        }
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 2px;
+            height: 24px;
+            border-radius: 1px;
+            background: var(--text-dim);
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+        .divider:hover::after { opacity: 1; }
+
+        /* 面板头部 */
+        .panel-header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .panel-tab {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .panel-tab.left { color: var(--accent); }
+        .panel-tab.right { color: var(--green); }
+        .panel-tab .file-icon { font-size: 14px; }
+        .panel-actions { display: flex; align-items: center; gap: 8px; }
+
+        .eye-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            width: 30px; height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+        .eye-btn:hover { background: var(--button-hover); color: var(--text); border-color: var(--text-dim); }
+        .eye-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-bg); }
+
+        .hint-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            width: 30px; height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+        .hint-btn:hover { background: var(--button-hover); color: var(--text); border-color: var(--text-dim); }
+        .hint-btn.active { color: #ffd700; border-color: #ffd700; background: rgba(255, 215, 0, 0.15); }
+
+        .hint-menu {
+            position: absolute;
+            top: 34px; right: 0;
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 4px 0;
+            min-width: 120px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            z-index: 100;
+            display: none;
+        }
+        .hint-menu.show { display: block; }
+        .hint-menu-item {
+            padding: 8px 14px;
+            font-size: 12px;
+            color: var(--text);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.1s;
+        }
+        .hint-menu-item:hover { background: var(--button-hover); }
+        .hint-menu-item .shortcut {
+            color: var(--text-dim);
+            margin-left: 8px;
+            font-size: 11px;
+        }
+
+        .lang-badge {
+            font-size: 10px;
+            color: var(--text-dim);
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            padding: 2px 6px;
+        }
+
+        /* 编辑器内容区 */
+        .editor-area {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* 行号 */
+        .line-numbers {
+            background: var(--panel-bg);
+            color: var(--text-dim);
+            padding: 12px 0;
+            text-align: right;
+            font-size: 13px;
+            line-height: 1.6;
+            user-select: none;
+            overflow: hidden;
+            min-width: 48px;
+            flex-shrink: 0;
+            border-right: 1px solid var(--border);
+        }
+        .line-numbers div {
+            padding-right: 14px;
+            padding-left: 8px;
+        }
+
+        /* ==================== 左侧参考栏 ==================== */
+        .reference-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reference-textarea {
+            width: 100%; height: 100%;
+            padding: 12px 16px;
+            font-size: 13px;
+            line-height: 1.6;
+            font-family: inherit;
+            white-space: pre;
+            overflow: auto;
+            background: var(--input-bg);
+            color: var(--text);
+            caret-color: var(--caret);
+            border: none;
+            outline: none;
+            resize: none;
+            tab-size: 4;
+        }
+        .reference-textarea::selection {
+            background: var(--accent-bg);
+            color: var(--text);
+        }
+
+        /* 隐藏状态：模糊化 */
+        .reference-textarea.hidden {
+            filter: blur(8px);
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        /* 滚动条 */
+        .reference-textarea::-webkit-scrollbar,
+        .writing-editor::-webkit-scrollbar,
+        .highlight-overlay::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        .reference-textarea::-webkit-scrollbar-track,
+        .writing-editor::-webkit-scrollbar-track,
+        .highlight-overlay::-webkit-scrollbar-track {
+            background: var(--scrollbar-bg);
+        }
+        .reference-textarea::-webkit-scrollbar-thumb,
+        .writing-editor::-webkit-scrollbar-thumb,
+        .highlight-overlay::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 5px;
+        }
+        .reference-textarea::-webkit-scrollbar-thumb:hover,
+        .writing-editor::-webkit-scrollbar-thumb:hover,
+        .highlight-overlay::-webkit-scrollbar-thumb:hover {
+            background: #6e6e6e;
+        }
+
+        /* ==================== 右侧编辑器容器 ==================== */
+        .editor-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 高亮覆盖层 - 只负责显示颜色 */
+        .highlight-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            padding: 12px 16px;
+            font-size: 13px;
+            line-height: 1.6;
+            font-family: inherit;
+            white-space: pre;
+            overflow: auto;
+            color: transparent;
+            pointer-events: none;
+            z-index: 1;
+            tab-size: 4;
+        }
+        .highlight-overlay mark {
+            color: transparent;
+            background: none;
+        }
+        .highlight-overlay .char-correct {
+            color: transparent;
+        }
+        .highlight-overlay .char-wrong {
+            background: var(--red-bg);
+            border-bottom: 2px solid var(--red);
+            color: transparent;
+        }
+        .highlight-overlay .char-missing {
+            background: rgba(244, 71, 71, 0.12);
+            border-bottom: 2px dashed var(--red);
+            color: var(--red);
+            opacity: 0.6;
+        }
+        .highlight-overlay .char-hint {
+            background: rgba(255, 215, 0, 0.15);
+            border-bottom: 2px dashed #ffd700;
+            color: #ffd700;
+            opacity: 0.7;
+        }
+
+        /* 右侧 textarea */
+        .writing-editor {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            padding: 12px 16px;
+            font-size: 13px;
+            line-height: 1.6;
+            font-family: inherit;
+            white-space: pre;
+            overflow: auto;
+            background: transparent;
+            color: var(--text);
+            caret-color: var(--caret);
+            border: none;
+            outline: none;
+            resize: none;
+            z-index: 2;
+            tab-size: 4;
+            -webkit-text-fill-color: var(--text);
+        }
+
+        .writing-editor::placeholder {
+            color: var(--text-dim);
+            font-style: italic;
+        }
+
+        /* 底部状态栏 */
+        .statusbar {
+            background: var(--statusbar-ok);
+            color: #fff;
+            padding: 4px 16px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+            transition: background 0.3s ease;
+        }
+        .statusbar.diff { background: var(--statusbar-warn); }
+        .statusbar .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .main-container { flex-direction: column; }
+            .panel-left { flex: none; height: 40%; }
+            .panel-right { flex: 1; }
+            .divider { display: none; }
+        }
+    </style>
+</head>
+<body data-theme="python">
+    <!-- 顶部工具栏 -->
+    <div class="toolbar">
+        <div class="toolbar-title">
+            <span class="icon">&lt;/&gt;</span>
+            <span>对照默写本</span>
+            <span class="theme-dot" id="themeDot"></span>
+            <span class="lang-badge" id="themeBadge">Python</span>
+        </div>
+        <div class="toolbar-center">
+            <button class="tool-btn" id="fontMinus" title="缩小字体 (Ctrl+-)">A-</button>
+            <span class="font-size-display" id="fontSizeDisplay">13px</span>
+            <button class="tool-btn" id="fontPlus" title="放大字体 (Ctrl+=)">A+</button>
+            <select class="lang-select" id="langSelect" title="语法高亮语言">
+                <option value="python" selected>🐍 Python</option>
+                <option value="java">☕ Java</option>
+                <option value="txt">📝 Plain Text</option>
+            </select>
+        </div>
+        <div class="toolbar-right">
+            <div class="file-indicator">
+                <span class="dot"></span>
+                <span id="statusText">Ready</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-container">
+        <!-- 左侧：参考栏 -->
+        <div class="panel-left" id="panelLeft">
+            <div class="panel-header">
+                <div class="panel-tab left">
+                    <span class="file-icon">📄</span>
+                    <span>reference.txt</span>
+                </div>
+                <div class="panel-actions">
+                    <button class="eye-btn active" id="eyeBtn" title="Toggle visibility">👁</button>
+                </div>
+            </div>
+            <div class="editor-area">
+                <div class="line-numbers" id="leftLineNumbers"></div>
+                <div class="reference-container">
+                    <textarea class="reference-textarea" id="referenceTextarea" spellcheck="false" placeholder="// Paste your reference code here..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 可拖拽分割线 -->
+        <div class="divider" id="divider"></div>
+
+        <!-- 右侧：默写栏 -->
+        <div class="panel-right" id="panelRight">
+            <div class="panel-header">
+                <div class="panel-tab right">
+                    <span class="file-icon">✏️</span>
+                    <span>input.txt</span>
+                </div>
+                <div class="panel-actions">
+                    <div style="position: relative;">
+                        <button class="hint-btn" id="hintBtn" title="Hint">💡</button>
+                        <div class="hint-menu" id="hintMenu">
+                            <div class="hint-menu-item" id="hintLine">行提示<span class="shortcut">Ctrl+H</span></div>
+                            <div class="hint-menu-item" id="hintAll">全文提示<span class="shortcut">Ctrl+Shift+H</span></div>
+                        </div>
+                    </div>
+                    <span class="lang-badge" id="diffCount">0 diff</span>
+                </div>
+            </div>
+            <div class="editor-area">
+                <div class="line-numbers" id="rightLineNumbers"></div>
+                <div class="editor-container">
+                    <div class="highlight-overlay" id="highlightOverlay"></div>
+                    <textarea class="writing-editor" id="writingEditor" spellcheck="false" placeholder="// Start typing here..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部状态栏 -->
+    <div class="statusbar" id="statusBar">
+        <div class="status-item">
+            <span class="status-icon">✓</span>
+            <span id="matchCount">0 matched</span>
+        </div>
+        <div class="status-item">
+            <span class="status-icon">✗</span>
+            <span id="diffCount2">0 differences</span>
+        </div>
+        <div class="status-item" style="margin-left: auto;">
+            <span>UTF-8</span>
+        </div>
+        <div class="status-item">
+            <span>Ln <span id="cursorLine">1</span>, Col <span id="cursorCol">1</span></span>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 默认参考内容 ====================
+        const defaultReferences = {
+            python: [
+                'def quick_sort(arr):',
+                '    if len(arr) <= 1:',
+                '        return arr',
+                '',
+                '    pivot = arr[len(arr) // 2]',
+                '    left = [x for x in arr if x < pivot]',
+                '    middle = [x for x in arr if x == pivot]',
+                '    right = [x for x in arr if x > pivot]',
+                '',
+                '    return quick_sort(left) + middle + quick_sort(right)',
+                '',
+                'data = [3, 7, 8, 5, 2, 1, 9, 5, 4]',
+                'print(quick_sort(data))',
+            ].join('\n'),
+            java: [
+                'public class QuickSort {',
+                '    public static void quickSort(int[] arr, int low, int high) {',
+                '        if (low < high) {',
+                '            int pi = partition(arr, low, high);',
+                '            quickSort(arr, low, pi - 1);',
+                '            quickSort(arr, pi + 1, high);',
+                '        }',
+                '    }',
+                '',
+                '    private static int partition(int[] arr, int low, int high) {',
+                '        int pivot = arr[high];',
+                '        int i = low - 1;',
+                '        for (int j = low; j < high; j++) {',
+                '            if (arr[j] < pivot) {',
+                '                i++;',
+                '                int temp = arr[i];',
+                '                arr[i] = arr[j];',
+                '                arr[j] = temp;',
+                '            }',
+                '        }',
+                '        int temp = arr[i + 1];',
+                '        arr[i + 1] = arr[high];',
+                '        arr[high] = temp;',
+                '        return i + 1;',
+                '    }',
+                '}',
+            ].join('\n'),
+            txt: [
+                'The quick brown fox',
+                'jumps over the lazy dog.',
+                '',
+                'Pack my box with five',
+                'dozen liquor jugs.',
+                '',
+                'How vexingly quick daft',
+                'zebras jump!',
+            ].join('\n'),
+        };
+
+        // ==================== 全局状态 ====================
+        let currentLang = 'python';
+        let isReferenceVisible = true;
+        let hintMode = 'none';
+        let currentFontSize = 13;
+
+        // ==================== DOM 元素 ====================
+        const body = document.body;
+        const eyeBtn = document.getElementById('eyeBtn');
+        const referenceTextarea = document.getElementById('referenceTextarea');
+        const writingEditor = document.getElementById('writingEditor');
+        const highlightOverlay = document.getElementById('highlightOverlay');
+        const leftLineNumbers = document.getElementById('leftLineNumbers');
+        const rightLineNumbers = document.getElementById('rightLineNumbers');
+        const statusText = document.getElementById('statusText');
+        const diffCount = document.getElementById('diffCount');
+        const matchCount = document.getElementById('matchCount');
+        const diffCount2 = document.getElementById('diffCount2');
+        const statusBar = document.getElementById('statusBar');
+        const cursorLine = document.getElementById('cursorLine');
+        const cursorCol = document.getElementById('cursorCol');
+        const themeDot = document.getElementById('themeDot');
+        const themeBadge = document.getElementById('themeBadge');
+
+        // ==================== 初始化 ====================
+        function init() {
+            referenceTextarea.value = defaultReferences[currentLang];
+            updateLeftLineNumbers();
+            updateRightLineNumbers();
+            updateHighlight();
+            applyFontSize();
+            applyTheme();
+
+            // 左侧 textarea 编辑事件
+            referenceTextarea.addEventListener('input', () => {
+                updateLeftLineNumbers();
+                updateHighlight();
+            });
+
+            // 右侧 textarea 编辑事件
+            writingEditor.addEventListener('input', () => {
+                updateHighlight();
+                updateRightLineNumbers();
+            });
+
+            // 光标位置更新
+            writingEditor.addEventListener('click', () => {
+                updateCursorPosition();
+                if (hintMode === 'line') updateHighlight();
+            });
+            writingEditor.addEventListener('keyup', () => {
+                updateCursorPosition();
+                if (hintMode === 'line') updateHighlight();
+            });
+
+            // 同步滚动 - 左侧
+            referenceTextarea.addEventListener('scroll', () => {
+                leftLineNumbers.scrollTop = referenceTextarea.scrollTop;
+            });
+
+            // 同步滚动 - 右侧
+            writingEditor.addEventListener('scroll', () => {
+                rightLineNumbers.scrollTop = writingEditor.scrollTop;
+                highlightOverlay.scrollTop = writingEditor.scrollTop;
+                highlightOverlay.scrollLeft = writingEditor.scrollLeft;
+            });
+
+            eyeBtn.addEventListener('click', toggleReference);
+
+            // ========== 提示按钮 ==========
+            const hintBtn = document.getElementById('hintBtn');
+            const hintMenu = document.getElementById('hintMenu');
+            const hintLine = document.getElementById('hintLine');
+            const hintAll = document.getElementById('hintAll');
+
+            hintBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                hintMenu.classList.toggle('show');
+            });
+            document.addEventListener('click', () => {
+                hintMenu.classList.remove('show');
+            });
+            hintLine.addEventListener('click', () => {
+                hintMode = hintMode === 'line' ? 'none' : 'line';
+                updateHintButtonState();
+                updateHighlight();
+            });
+            hintAll.addEventListener('click', () => {
+                hintMode = hintMode === 'all' ? 'none' : 'all';
+                updateHintButtonState();
+                updateHighlight();
+            });
+
+            // ========== 字体大小调节 ==========
+            document.getElementById('fontMinus').addEventListener('click', () => {
+                if (currentFontSize > 10) {
+                    currentFontSize--;
+                    applyFontSize();
+                }
+            });
+            document.getElementById('fontPlus').addEventListener('click', () => {
+                if (currentFontSize < 24) {
+                    currentFontSize++;
+                    applyFontSize();
+                }
+            });
+
+            // ========== 语言选择 ==========
+            const langSelect = document.getElementById('langSelect');
+            langSelect.addEventListener('change', () => {
+                currentLang = langSelect.value;
+                referenceTextarea.value = defaultReferences[currentLang];
+                writingEditor.value = '';
+                applyTheme();
+                updateLeftLineNumbers();
+                updateRightLineNumbers();
+                updateHighlight();
+            });
+
+            // ========== 可拖拽分割线 ==========
+            initDivider();
+
+            // ========== 快捷键 ==========
+            writingEditor.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'h') {
+                    e.preventDefault();
+                    if (e.shiftKey) {
+                        hintMode = hintMode === 'all' ? 'none' : 'all';
+                    } else {
+                        hintMode = hintMode === 'line' ? 'none' : 'line';
+                    }
+                    updateHintButtonState();
+                    updateHighlight();
+                }
+                if (e.ctrlKey && (e.key === '=' || e.key === '+')) {
+                    e.preventDefault();
+                    if (currentFontSize < 24) {
+                        currentFontSize++;
+                        applyFontSize();
+                    }
+                }
+                if (e.ctrlKey && e.key === '-') {
+                    e.preventDefault();
+                    if (currentFontSize > 10) {
+                        currentFontSize--;
+                        applyFontSize();
+                    }
+                }
+            });
+        }
+
+        // ==================== 应用主题 ====================
+        function applyTheme() {
+            body.setAttribute('data-theme', currentLang);
+            const themeNames = { python: 'Python', java: 'Java', txt: 'Plain Text' };
+            themeBadge.textContent = themeNames[currentLang] || currentLang;
+        }
+
+        // ==================== 字体大小 ====================
+        function applyFontSize() {
+            const editors = [referenceTextarea, writingEditor, highlightOverlay];
+            const lineNums = [leftLineNumbers, rightLineNumbers];
+            editors.forEach(el => { el.style.fontSize = currentFontSize + 'px'; });
+            lineNums.forEach(el => { el.style.fontSize = currentFontSize + 'px'; });
+            document.getElementById('fontSizeDisplay').textContent = currentFontSize + 'px';
+        }
+
+        // ==================== 分割线拖拽 ====================
+        function initDivider() {
+            const divider = document.getElementById('divider');
+            const panelLeft = document.getElementById('panelLeft');
+            const mainContainer = document.querySelector('.main-container');
+
+            let isDragging = false;
+
+            divider.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                isDragging = true;
+                divider.classList.add('dragging');
+                document.body.style.cursor = 'col-resize';
+                document.body.style.userSelect = 'none';
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const containerRect = mainContainer.getBoundingClientRect();
+                const dividerWidth = divider.offsetWidth;
+                const minWidth = 200;
+                let leftWidth = e.clientX - containerRect.left;
+                const maxLeftWidth = containerRect.width - dividerWidth - minWidth;
+                if (leftWidth < minWidth) leftWidth = minWidth;
+                if (leftWidth > maxLeftWidth) leftWidth = maxLeftWidth;
+                panelLeft.style.flex = `0 0 ${leftWidth}px`;
+            });
+
+            document.addEventListener('mouseup', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    divider.classList.remove('dragging');
+                    document.body.style.cursor = '';
+                    document.body.style.userSelect = '';
+                }
+            });
+        }
+
+        // ==================== 提示按钮状态 ====================
+        function updateHintButtonState() {
+            const hintBtn = document.getElementById('hintBtn');
+            if (hintMode !== 'none') {
+                hintBtn.classList.add('active');
+            } else {
+                hintBtn.classList.remove('active');
+            }
+        }
+
+        // ==================== 左侧行号 ====================
+        function updateLeftLineNumbers() {
+            const lines = referenceTextarea.value.split('\n');
+            let html = '';
+            for (let i = 0; i < Math.max(lines.length, 1); i++) {
+                html += `<div>${i + 1}</div>`;
+            }
+            leftLineNumbers.innerHTML = html;
+        }
+
+        // ==================== 右侧行号 ====================
+        function updateRightLineNumbers() {
+            const lines = writingEditor.value.split('\n');
+            let html = '';
+            for (let i = 0; i < Math.max(lines.length, 1); i++) {
+                html += `<div>${i + 1}</div>`;
+            }
+            rightLineNumbers.innerHTML = html;
+        }
+
+        // ==================== 右侧对比高亮 ====================
+        function updateHighlight() {
+            const refText = referenceTextarea.value;
+            const inputText = writingEditor.value;
+
+            const refLines = refText.split('\n');
+            const inputLines = inputText.split('\n');
+            const maxLines = Math.max(refLines.length, inputLines.length);
+
+            const resultLines = [];
+
+            const cursorPos = writingEditor.selectionStart;
+            let cursorLineIdx = 0;
+            let acc = 0;
+            for (let i = 0; i < inputLines.length; i++) {
+                acc += inputLines[i].length + 1;
+                if (cursorPos < acc) {
+                    cursorLineIdx = i;
+                    break;
+                }
+                cursorLineIdx = i + 1;
+            }
+
+            for (let lineIdx = 0; lineIdx < maxLines; lineIdx++) {
+                const refLine = refLines[lineIdx] || '';
+                const inputLine = inputLines[lineIdx] || '';
+                const maxCol = Math.max(refLine.length, inputLine.length);
+
+                let lineHtml = '';
+                const isCursorOnThisLine = lineIdx === cursorLineIdx;
+                const isAfterCursor = lineIdx > cursorLineIdx;
+                let cursorColInLine = 0;
+                if (isCursorOnThisLine) {
+                    let offsetBeforeLine = 0;
+                    for (let i = 0; i < lineIdx; i++) {
+                        offsetBeforeLine += (inputLines[i] || '').length + 1;
+                    }
+                    cursorColInLine = cursorPos - offsetBeforeLine;
+                }
+
+                for (let colIdx = 0; colIdx < maxCol; colIdx++) {
+                    const refChar = refLine[colIdx] || '';
+                    const inputChar = inputLine[colIdx] || '';
+
+                    // 全文提示模式
+                    if (hintMode === 'all') {
+                        if (refChar === '' && inputChar === '') continue;
+                        if (inputChar === '') {
+                            lineHtml += `<mark class="char-hint">${escapeHtml(refChar)}</mark>`;
+                        } else if (refChar === '') {
+                            lineHtml += `<mark class="char-wrong">${escapeHtml(inputChar)}</mark>`;
+                        } else if (inputChar === refChar) {
+                            lineHtml += `<mark class="char-correct">${escapeHtml(inputChar)}</mark>`;
+                        } else {
+                            lineHtml += `<mark class="char-wrong">${escapeHtml(inputChar)}</mark>`;
+                        }
+                        continue;
+                    }
+
+                    // 行提示模式
+                    if (hintMode === 'line') {
+                        if (!isCursorOnThisLine) {
+                            if (isAfterCursor) {
+                                lineHtml += `<mark> </mark>`;
+                                continue;
+                            }
+                            if (inputChar === '') {
+                                if (refChar === '') continue;
+                                lineHtml += `<mark class="char-missing">${escapeHtml(refChar)}</mark>`;
+                            } else if (refChar === '') {
+                                lineHtml += `<mark class="char-wrong">${escapeHtml(inputChar)}</mark>`;
+                            } else if (inputChar === refChar) {
+                                lineHtml += `<mark class="char-correct">${escapeHtml(inputChar)}</mark>`;
+                            } else {
+                                lineHtml += `<mark class="char-wrong">${escapeHtml(inputChar)}</mark>`;
+                            }
+                            continue;
+                        }
+                        // 光标行：显示参考文本作为提示
+                        if (refChar === '' && inputChar === '') continue;
+                        if (inputChar === '') {
+                            lineHtml += `<mark class="char-hint">${escapeHtml(refChar)}</mark>`;
+                        } else if (refChar === '') {
+                            lineHtml += `<mark class="char-wrong">${escapeHtml(inputChar)}</mark>`;
+                        } else if (inputChar === refChar) {
+                            lineHtml += `<mark class="char-correct">${escapeHtml(inputChar)}</mark>`;
+                        } else {
+                            lineHtml += `<mark class="char-wrong">${escapeHtml(inputChar)}</mark>`;
+                        }
+                        continue;
+                    }
+
+                    // 正常模式
+                    if (isAfterCursor) {
+                        lineHtml += `<mark> </mark>`;
+                        continue;
+                    }
+
+                    if (isCursorOnThisLine && colIdx >= cursorColInLine) {
+                        lineHtml += `<mark> </mark>`;
+                        continue;
+                    }
+
+                    if (inputChar === '') {
+                        if (refChar === '') continue;
+                        lineHtml += `<mark class="char-missing">${escapeHtml(refChar)}</mark>`;
+                    } else if (refChar === '') {
+                        lineHtml += `<mark class="char-wrong">${escapeHtml(inputChar)}</mark>`;
+                    } else if (inputChar === refChar) {
+                        lineHtml += `<mark class="char-correct">${escapeHtml(inputChar)}</mark>`;
+                    } else {
+                        lineHtml += `<mark class="char-wrong">${escapeHtml(inputChar)}</mark>`;
+                    }
+                }
+
+                resultLines.push(lineHtml);
+            }
+
+            highlightOverlay.innerHTML = resultLines.join('\n');
+            updateStats(inputText, refText);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ==================== 统计 ====================
+        function updateStats(inputText, refText) {
+            const maxLen = Math.max(refText.length, inputText.length);
+            let matched = 0;
+            let diffs = 0;
+
+            for (let i = 0; i < maxLen; i++) {
+                const rc = refText[i] || '';
+                const ic = inputText[i] || '';
+                if (ic && rc && ic === rc) {
+                    matched++;
+                } else if (ic) {
+                    diffs++;
+                }
+            }
+
+            matchCount.textContent = `${matched} matched`;
+            diffCount2.textContent = `${diffs} differences`;
+            diffCount.textContent = `${diffs} diff`;
+
+            if (diffs > 0) {
+                statusBar.classList.add('diff');
+                statusText.textContent = `${diffs} difference(s) found`;
+            } else if (inputText.length >= refText.length && matched >= refText.length && diffs === 0) {
+                statusBar.classList.remove('diff');
+                statusText.textContent = 'All matched ✓';
+            } else if (inputText.length > 0 && diffs === 0) {
+                statusBar.classList.remove('diff');
+                statusText.textContent = 'So far so good...';
+            } else {
+                statusBar.classList.remove('diff');
+                statusText.textContent = 'Ready';
+            }
+        }
+
+        // ==================== 光标位置 ====================
+        function updateCursorPosition() {
+            const pos = writingEditor.selectionStart;
+            const text = writingEditor.value;
+            let line = 1, col = 1;
+            for (let i = 0; i < pos && i < text.length; i++) {
+                if (text[i] === '\n') { line++; col = 1; }
+                else { col++; }
+            }
+            cursorLine.textContent = line;
+            cursorCol.textContent = col;
+        }
+
+        // ==================== 切换参考栏可见性 ====================
+        function toggleReference() {
+            isReferenceVisible = !isReferenceVisible;
+            if (isReferenceVisible) {
+                referenceTextarea.classList.remove('hidden');
+                eyeBtn.classList.add('active');
+                eyeBtn.textContent = '👁';
+                eyeBtn.title = 'Hide reference';
+            } else {
+                referenceTextarea.classList.add('hidden');
+                eyeBtn.classList.remove('active');
+                eyeBtn.textContent = '👁‍🗨';
+                eyeBtn.title = 'Show reference';
+            }
+        }
+
+        // ==================== 启动 ====================
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL 编解码 - 工具大全</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .header a { color: white; text-decoration: none; font-size: 1.2rem; }
+        .header h1 { font-size: 1.3rem; font-weight: 500; }
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .tool-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .mode-switch {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .mode-btn {
+            padding: 10px 24px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        .mode-btn.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        .input-group { margin-bottom: 20px; }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e8ecf1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: 'Consolas', monospace;
+        }
+        textarea:focus { border-color: #667eea; }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #333;
+        }
+        .btn-secondary:hover { background: #e5e7eb; }
+        .result-box {
+            background: #f8f9fa;
+            border: 2px solid #e8ecf1;
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 100px;
+            word-break: break-all;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .error {
+            color: #dc2626;
+            padding: 10px;
+            background: #fee2e2;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../home.html">← 返回</a>
+        <h1>URL 编解码</h1>
+    </div>
+    <div class="container">
+        <div class="tool-box">
+            <div class="mode-switch">
+                <button class="mode-btn active" onclick="setMode('encode')">编码</button>
+                <button class="mode-btn" onclick="setMode('decode')">解码</button>
+            </div>
+
+            <div class="input-group">
+                <label id="inputLabel">输入文本</label>
+                <textarea id="inputText" placeholder="请输入要编码的文本..."></textarea>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="convert()" id="actionBtn">URL 编码</button>
+                <button class="btn btn-secondary" onclick="clearAll()">清空</button>
+                <button class="btn btn-secondary" onclick="pasteText()">粘贴</button>
+            </div>
+
+            <div class="input-group">
+                <label>结果</label>
+                <div class="result-box" id="result">结果将显示在这里...</div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="copyResult()">复制结果</button>
+            </div>
+
+            <div id="errorMsg"></div>
+        </div>
+    </div>
+
+    <script>
+        let mode = 'encode';
+
+        function setMode(m) {
+            mode = m;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('inputLabel').textContent = m === 'encode' ? '输入文本' : '输入 URL 编码';
+            document.getElementById('actionBtn').textContent = m === 'encode' ? 'URL 编码' : 'URL 解码';
+            document.getElementById('result').textContent = '结果将显示在这里...';
+            document.getElementById('errorMsg').innerHTML = '';
+        }
+
+        function convert() {
+            const input = document.getElementById('inputText').value;
+            const resultEl = document.getElementById('result');
+            const errorEl = document.getElementById('errorMsg');
+            errorEl.innerHTML = '';
+
+            if (!input) {
+                errorEl.innerHTML = '<div class="error">请输入内容</div>';
+                return;
+            }
+
+            try {
+                if (mode === 'encode') {
+                    resultEl.textContent = encodeURIComponent(input);
+                } else {
+                    resultEl.textContent = decodeURIComponent(input);
+                }
+            } catch (e) {
+                errorEl.innerHTML = '<div class="error">转换失败: ' + e.message + '</div>';
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('result').textContent = '结果将显示在这里...';
+            document.getElementById('errorMsg').innerHTML = '';
+        }
+
+        async function pasteText() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('inputText').value = text;
+            } catch (e) {
+                alert('无法读取剪贴板，请手动粘贴');
+            }
+        }
+
+        function copyResult() {
+            const result = document.getElementById('result').textContent;
+            if (result === '结果将显示在这里...') return;
+            navigator.clipboard.writeText(result).then(() => {
+                const btn = event.target;
+                const oldText = btn.textContent;
+                btn.textContent = '已复制!';
+                setTimeout(() => btn.textContent = oldText, 1500);
+            });
+        }
+    </script>
+</body>
+</html>

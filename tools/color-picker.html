@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>颜色选择器 - 工具大全</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .header a { color: white; text-decoration: none; font-size: 1.2rem; }
+        .header h1 { font-size: 1.3rem; font-weight: 500; }
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .tool-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .color-preview {
+            width: 100%;
+            height: 150px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #e8ecf1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            transition: background 0.3s;
+        }
+        .color-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .input-group label { color: #555; font-weight: 500; font-size: 0.9rem; }
+        .input-group input {
+            padding: 10px;
+            border: 2px solid #e8ecf1;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.95rem;
+            font-family: 'Consolas', monospace;
+        }
+        .input-group input:focus { border-color: #667eea; }
+        .input-group input[type="color"] {
+            height: 45px;
+            padding: 2px;
+            cursor: pointer;
+        }
+        .sliders {
+            margin-bottom: 20px;
+        }
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .slider-group label {
+            width: 20px;
+            font-weight: 600;
+        }
+        .slider-group input[type="range"] {
+            flex: 1;
+        }
+        .slider-group span {
+            width: 40px;
+            text-align: right;
+            font-family: 'Consolas', monospace;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #333;
+        }
+        .btn-secondary:hover { background: #e5e7eb; }
+        .presets {
+            margin-top: 20px;
+        }
+        .presets h3 {
+            margin-bottom: 10px;
+            color: #555;
+        }
+        .preset-colors {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .preset-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid #e8ecf1;
+            transition: transform 0.2s;
+        }
+        .preset-color:hover { transform: scale(1.1); }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../home.html">← 返回</a>
+        <h1>颜色选择器</h1>
+    </div>
+    <div class="container">
+        <div class="tool-box">
+            <div class="color-preview" id="preview" style="background:#667eea;">
+                #667eea
+            </div>
+
+            <div class="color-inputs">
+                <div class="input-group">
+                    <label>HEX</label>
+                    <input type="text" id="hex" value="#667eea" onchange="fromHex()">
+                </div>
+                <div class="input-group">
+                    <label>RGB</label>
+                    <input type="text" id="rgb" value="rgb(102, 126, 234)" onchange="fromRGB()">
+                </div>
+                <div class="input-group">
+                    <label>HSL</label>
+                    <input type="text" id="hsl" value="hsl(231, 76%, 66%)" onchange="fromHSL()">
+                </div>
+                <div class="input-group">
+                    <label>选择颜色</label>
+                    <input type="color" id="colorPicker" value="#667eea" onchange="fromPicker()">
+                </div>
+            </div>
+
+            <div class="sliders">
+                <div class="slider-group">
+                    <label style="color:#dc2626;">R</label>
+                    <input type="range" id="r" min="0" max="255" value="102" oninput="fromSliders()">
+                    <span id="rVal">102</span>
+                </div>
+                <div class="slider-group">
+                    <label style="color:#16a34a;">G</label>
+                    <input type="range" id="g" min="0" max="255" value="126" oninput="fromSliders()">
+                    <span id="gVal">126</span>
+                </div>
+                <div class="slider-group">
+                    <label style="color:#2563eb;">B</label>
+                    <input type="range" id="b" min="0" max="255" value="234" oninput="fromSliders()">
+                    <span id="bVal">234</span>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="copyColor()">复制 HEX</button>
+                <button class="btn btn-secondary" onclick="randomColor()">随机颜色</button>
+            </div>
+
+            <div class="presets">
+                <h3>预设颜色</h3>
+                <div class="preset-colors" id="presets"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const presetColors = [
+            '#ef4444', '#f97316', '#f59e0b', '#84cc16', '#22c55e',
+            '#10b981', '#14b8a6', '#06b6d4', '#0ea5e9', '#3b82f6',
+            '#6366f1', '#8b5cf6', '#a855f7', '#d946ef', '#ec4899',
+            '#f43f5e', '#78716c', '#525252', '#404040', '#171717'
+        ];
+
+        function initPresets() {
+            const container = document.getElementById('presets');
+            container.innerHTML = presetColors.map(c =>
+                `<div class="preset-color" style="background:${c}" onclick="setColor('${c}')"></div>`
+            ).join('');
+        }
+
+        function updatePreview(r, g, b) {
+            const hex = rgbToHex(r, g, b);
+            const hsl = rgbToHsl(r, g, b);
+            const preview = document.getElementById('preview');
+
+            preview.style.background = hex;
+            preview.textContent = hex;
+            preview.style.color = (r * 0.299 + g * 0.587 + b * 0.114) > 128 ? '#333' : '#fff';
+
+            document.getElementById('hex').value = hex;
+            document.getElementById('rgb').value = `rgb(${r}, ${g}, ${b})`;
+            document.getElementById('hsl').value = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+            document.getElementById('colorPicker').value = hex;
+            document.getElementById('r').value = r;
+            document.getElementById('g').value = g;
+            document.getElementById('b').value = b;
+            document.getElementById('rVal').textContent = r;
+            document.getElementById('gVal').textContent = g;
+            document.getElementById('bVal').textContent = b;
+        }
+
+        function rgbToHex(r, g, b) {
+            return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+            return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function fromHex() {
+            const rgb = hexToRgb(document.getElementById('hex').value);
+            if (rgb) updatePreview(rgb.r, rgb.g, rgb.b);
+        }
+
+        function fromRGB() {
+            const match = document.getElementById('rgb').value.match(/(\d+),\s*(\d+),\s*(\d+)/);
+            if (match) updatePreview(parseInt(match[1]), parseInt(match[2]), parseInt(match[3]));
+        }
+
+        function fromHSL() {
+            // Simplified - just update from hex for now
+        }
+
+        function fromPicker() {
+            const rgb = hexToRgb(document.getElementById('colorPicker').value);
+            if (rgb) updatePreview(rgb.r, rgb.g, rgb.b);
+        }
+
+        function fromSliders() {
+            const r = parseInt(document.getElementById('r').value);
+            const g = parseInt(document.getElementById('g').value);
+            const b = parseInt(document.getElementById('b').value);
+            updatePreview(r, g, b);
+        }
+
+        function setColor(hex) {
+            const rgb = hexToRgb(hex);
+            if (rgb) updatePreview(rgb.r, rgb.g, rgb.b);
+        }
+
+        function copyColor() {
+            const hex = document.getElementById('hex').value;
+            navigator.clipboard.writeText(hex).then(() => {
+                const btn = event.target;
+                const oldText = btn.textContent;
+                btn.textContent = '已复制!';
+                setTimeout(() => btn.textContent = oldText, 1500);
+            });
+        }
+
+        function randomColor() {
+            updatePreview(
+                Math.floor(Math.random() * 256),
+                Math.floor(Math.random() * 256),
+                Math.floor(Math.random() * 256)
+            );
+        }
+
+        initPresets();
+    </script>
+</body>
+</html>

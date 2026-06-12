@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>短链接还原 - 工具大全</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .header a { color: white; text-decoration: none; font-size: 1.2rem; }
+        .header h1 { font-size: 1.3rem; font-weight: 500; }
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .tool-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .input-group { margin-bottom: 20px; }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e8ecf1;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            font-family: 'Consolas', monospace;
+        }
+        input:focus { border-color: #667eea; }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #333;
+        }
+        .btn-secondary:hover { background: #e5e7eb; }
+        .result-box {
+            background: #f8f9fa;
+            border: 2px solid #e8ecf1;
+            border-radius: 10px;
+            padding: 20px;
+            word-break: break-all;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        .result-box a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        .result-box a:hover { text-decoration: underline; }
+        .hint {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            color: #92400e;
+            font-size: 0.9rem;
+        }
+        .presets {
+            margin-top: 20px;
+        }
+        .presets h3 {
+            margin-bottom: 10px;
+            color: #555;
+            font-size: 1rem;
+        }
+        .preset-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .preset-tag {
+            padding: 6px 14px;
+            background: #f0f7ff;
+            border: 1px solid #dbeafe;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #2563eb;
+            transition: all 0.2s;
+        }
+        .preset-tag:hover { background: #dbeafe; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../home.html">← 返回</a>
+        <h1>短链接还原</h1>
+    </div>
+    <div class="container">
+        <div class="tool-box">
+            <div class="hint">
+                ⚠️ 由于浏览器安全限制（CORS），此工具通过在新标签页打开短链接，然后获取最终跳转地址来还原。
+            </div>
+
+            <div class="input-group">
+                <label>输入短链接</label>
+                <input type="text" id="shortUrl" placeholder="例如: https://t.cn/xxxxx">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="expandUrl()">还原链接</button>
+                <button class="btn btn-secondary" onclick="clearAll()">清空</button>
+            </div>
+
+            <div class="input-group">
+                <label>原始链接</label>
+                <div class="result-box" id="result">
+                    <span style="color:#999;">结果将显示在这里...</span>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="copyResult()">复制链接</button>
+                <button class="btn btn-secondary" onclick="openLink()">打开链接</button>
+            </div>
+
+            <div class="presets">
+                <h3>支持的短链接服务</h3>
+                <div class="preset-list">
+                    <span class="preset-tag" onclick="usePreset('https://t.cn/')">t.cn (微博)</span>
+                    <span class="preset-tag" onclick="usePreset('https://dwz.cn/')">dwz.cn (百度)</span>
+                    <span class="preset-tag" onclick="usePreset('https://bit.ly/')">bit.ly</span>
+                    <span class="preset-tag" onclick="usePreset('https://goo.gl/')">goo.gl</span>
+                    <span class="preset-tag" onclick="usePreset('https://tinyurl.com/')">tinyurl.com</span>
+                    <span class="preset-tag" onclick="usePreset('https://short.link/')">short.link</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUrl = '';
+
+        function expandUrl() {
+            const url = document.getElementById('shortUrl').value.trim();
+            const result = document.getElementById('result');
+
+            if (!url) {
+                result.innerHTML = '<span style="color:#999;">请输入短链接</span>';
+                return;
+            }
+
+            // 由于 CORS 限制，我们无法直接获取重定向后的 URL
+            // 方案：通过打开新窗口，然后提示用户复制地址栏中的 URL
+            currentUrl = url;
+            result.innerHTML = `
+                <p>由于浏览器安全限制，无法直接获取重定向地址。</p>
+                <p style="margin-top:10px;">请点击"打开链接"按钮，在新页面加载后查看地址栏中的真实 URL。</p>
+                <p style="margin-top:10px; color:#667eea;">您输入的短链接：<a href="${url}" target="_blank">${url}</a></p>
+            `;
+        }
+
+        function clearAll() {
+            document.getElementById('shortUrl').value = '';
+            document.getElementById('result').innerHTML = '<span style="color:#999;">结果将显示在这里...</span>';
+            currentUrl = '';
+        }
+
+        function copyResult() {
+            const text = document.getElementById('shortUrl').value;
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const oldText = btn.textContent;
+                btn.textContent = '已复制!';
+                setTimeout(() => btn.textContent = oldText, 1500);
+            });
+        }
+
+        function openLink() {
+            const url = document.getElementById('shortUrl').value.trim();
+            if (url) {
+                window.open(url, '_blank');
+            }
+        }
+
+        function usePreset(prefix) {
+            document.getElementById('shortUrl').value = prefix;
+            document.getElementById('shortUrl').focus();
+        }
+    </script>
+</body>
+</html>

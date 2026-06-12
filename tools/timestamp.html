@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时间戳转换 - 工具大全</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .header a { color: white; text-decoration: none; font-size: 1.2rem; }
+        .header h1 { font-size: 1.3rem; font-weight: 500; }
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .tool-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .convert-box {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e8ecf1;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: 'Consolas', monospace;
+        }
+        input:focus { border-color: #667eea; }
+        .arrow {
+            font-size: 2rem;
+            color: #667eea;
+            text-align: center;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #333;
+        }
+        .btn-secondary:hover { background: #e5e7eb; }
+        .current-time {
+            background: #f0f7ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .current-time h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .time-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e8ecf1;
+        }
+        .time-row:last-child { border-bottom: none; }
+        .time-label { color: #666; }
+        .time-value {
+            font-family: 'Consolas', monospace;
+            color: #333;
+            cursor: pointer;
+        }
+        .time-value:hover { color: #667eea; }
+        .options {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        .option-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        @media (max-width: 768px) {
+            .convert-box { grid-template-columns: 1fr; }
+            .arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../home.html">← 返回</a>
+        <h1>时间戳转换</h1>
+    </div>
+    <div class="container">
+        <div class="tool-box">
+            <div class="options">
+                <div class="option-group">
+                    <input type="radio" name="unit" id="unitMs" value="ms" checked>
+                    <label for="unitMs">毫秒</label>
+                </div>
+                <div class="option-group">
+                    <input type="radio" name="unit" id="unitS" value="s">
+                    <label for="unitS">秒</label>
+                </div>
+            </div>
+
+            <div class="convert-box">
+                <div class="input-group">
+                    <label>Unix 时间戳</label>
+                    <input type="number" id="timestamp" placeholder="输入时间戳...">
+                </div>
+                <div class="arrow">⇄</div>
+                <div class="input-group">
+                    <label>日期时间</label>
+                    <input type="text" id="datetime" placeholder="YYYY-MM-DD HH:mm:ss">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="timestampToDate()">时间戳 → 日期</button>
+                <button class="btn btn-primary" onclick="dateToTimestamp()">日期 → 时间戳</button>
+                <button class="btn btn-secondary" onclick="useNow()">使用当前时间</button>
+                <button class="btn btn-secondary" onclick="clearAll()">清空</button>
+            </div>
+
+            <div class="current-time">
+                <h3>当前时间</h3>
+                <div class="time-row">
+                    <span class="time-label">时间戳 (毫秒):</span>
+                    <span class="time-value" onclick="copyText(this)" id="nowMs">-</span>
+                </div>
+                <div class="time-row">
+                    <span class="time-label">时间戳 (秒):</span>
+                    <span class="time-value" onclick="copyText(this)" id="nowS">-</span>
+                </div>
+                <div class="time-row">
+                    <span class="time-label">日期时间:</span>
+                    <span class="time-value" onclick="copyText(this)" id="nowDate">-</span>
+                </div>
+                <div class="time-row">
+                    <span class="time-label">ISO 格式:</span>
+                    <span class="time-value" onclick="copyText(this)" id="nowISO">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateCurrentTime() {
+            const now = new Date();
+            document.getElementById('nowMs').textContent = now.getTime();
+            document.getElementById('nowS').textContent = Math.floor(now.getTime() / 1000);
+            document.getElementById('nowDate').textContent = formatDate(now);
+            document.getElementById('nowISO').textContent = now.toISOString();
+        }
+
+        function formatDate(date) {
+            const pad = n => n.toString().padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+        }
+
+        function timestampToDate() {
+            const ts = document.getElementById('timestamp').value;
+            if (!ts) return;
+
+            const isMs = document.getElementById('unitMs').checked;
+            const ms = isMs ? parseInt(ts) : parseInt(ts) * 1000;
+            const date = new Date(ms);
+
+            if (isNaN(date.getTime())) {
+                alert('无效的时间戳');
+                return;
+            }
+
+            document.getElementById('datetime').value = formatDate(date);
+        }
+
+        function dateToTimestamp() {
+            const dt = document.getElementById('datetime').value;
+            if (!dt) return;
+
+            const date = new Date(dt);
+            if (isNaN(date.getTime())) {
+                alert('无效的日期格式，请使用 YYYY-MM-DD HH:mm:ss');
+                return;
+            }
+
+            const isMs = document.getElementById('unitMs').checked;
+            document.getElementById('timestamp').value = isMs ? date.getTime() : Math.floor(date.getTime() / 1000);
+        }
+
+        function useNow() {
+            const now = new Date();
+            const isMs = document.getElementById('unitMs').checked;
+            document.getElementById('timestamp').value = isMs ? now.getTime() : Math.floor(now.getTime() / 1000);
+            document.getElementById('datetime').value = formatDate(now);
+        }
+
+        function clearAll() {
+            document.getElementById('timestamp').value = '';
+            document.getElementById('datetime').value = '';
+        }
+
+        function copyText(el) {
+            navigator.clipboard.writeText(el.textContent).then(() => {
+                const original = el.textContent;
+                el.textContent = '已复制!';
+                setTimeout(() => el.textContent = original, 1000);
+            });
+        }
+
+        setInterval(updateCurrentTime, 1000);
+        updateCurrentTime();
+    </script>
+</body>
+</html>

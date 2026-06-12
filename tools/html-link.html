@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML 链接提取 - 工具大全</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .header a { color: white; text-decoration: none; font-size: 1.2rem; }
+        .header h1 { font-size: 1.3rem; font-weight: 500; }
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .tool-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .options {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .option-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .input-group { margin-bottom: 20px; }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e8ecf1;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            resize: vertical;
+            outline: none;
+            font-family: 'Consolas', monospace;
+        }
+        textarea:focus { border-color: #667eea; }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #333;
+        }
+        .btn-secondary:hover { background: #e5e7eb; }
+        .result-area {
+            border: 2px solid #e8ecf1;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .result-header {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-bottom: 1px solid #e8ecf1;
+            font-weight: 500;
+            color: #555;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .result-content {
+            padding: 15px;
+            max-height: 400px;
+            overflow: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+        .link-item {
+            padding: 8px 10px;
+            margin-bottom: 4px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .link-item .url {
+            color: #667eea;
+            text-decoration: none;
+        }
+        .link-item .url:hover { text-decoration: underline; }
+        .link-item .text {
+            color: #666;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .filter-group input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #e8ecf1;
+            border-radius: 6px;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../home.html">← 返回</a>
+        <h1>HTML 链接提取</h1>
+    </div>
+    <div class="container">
+        <div class="tool-box">
+            <div class="options">
+                <div class="option-group">
+                    <input type="checkbox" id="unique" checked>
+                    <label for="unique">去重</label>
+                </div>
+                <div class="option-group">
+                    <input type="checkbox" id="absOnly">
+                    <label for="absOnly">仅绝对路径</label>
+                </div>
+                <div class="option-group">
+                    <input type="checkbox" id="includeText" checked>
+                    <label for="includeText">包含链接文本</label>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>HTML 源码</label>
+                <textarea id="htmlSource" placeholder="粘贴 HTML 源码..."></textarea>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="extractLinks()">提取链接</button>
+                <button class="btn btn-secondary" onclick="clearAll()">清空</button>
+                <button class="btn btn-secondary" onclick="copyAll()">复制全部</button>
+            </div>
+
+            <div class="filter-group">
+                <input type="text" id="filter" placeholder="筛选链接..." oninput="filterLinks()">
+            </div>
+
+            <div class="result-area">
+                <div class="result-header">
+                    <span>提取结果</span>
+                    <span id="count">0 个链接</span>
+                </div>
+                <div class="result-content" id="result">
+                    <div style="color:#999; text-align:center; padding:40px;">粘贴 HTML 源码后点击"提取链接"</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allLinks = [];
+
+        function extractLinks() {
+            const html = document.getElementById('htmlSource').value;
+            const unique = document.getElementById('unique').checked;
+            const absOnly = document.getElementById('absOnly').checked;
+            const includeText = document.getElementById('includeText').checked;
+            const result = document.getElementById('result');
+            const count = document.getElementById('count');
+
+            if (!html.trim()) {
+                result.innerHTML = '<div style="color:#999; text-align:center; padding:40px;">请输入 HTML 源码</div>';
+                count.textContent = '0 个链接';
+                return;
+            }
+
+            allLinks = [];
+            const linkRegex = /<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+            let match;
+
+            while ((match = linkRegex.exec(html)) !== null) {
+                const url = match[1];
+                const text = match[2].replace(/<[^>]+>/g, '').trim();
+
+                if (absOnly && !url.match(/^https?:\/\//)) continue;
+
+                allLinks.push({ url, text });
+            }
+
+            if (unique) {
+                const seen = new Set();
+                allLinks = allLinks.filter(link => {
+                    if (seen.has(link.url)) return false;
+                    seen.add(link.url);
+                    return true;
+                });
+            }
+
+            renderLinks(allLinks, includeText);
+            count.textContent = `${allLinks.length} 个链接`;
+        }
+
+        function renderLinks(links, includeText) {
+            const result = document.getElementById('result');
+
+            if (links.length === 0) {
+                result.innerHTML = '<div style="color:#999; text-align:center; padding:40px;">未找到链接</div>';
+                return;
+            }
+
+            let html = '';
+            links.forEach((link, index) => {
+                html += `<div class="link-item">
+                    <span>${index + 1}. <a href="${link.url}" target="_blank" class="url">${escapeHtml(link.url)}</a></span>
+                    ${includeText && link.text ? `<span class="text">${escapeHtml(link.text)}</span>` : ''}
+                </div>`;
+            });
+
+            result.innerHTML = html;
+        }
+
+        function filterLinks() {
+            const filter = document.getElementById('filter').value.toLowerCase();
+            const includeText = document.getElementById('includeText').checked;
+            const filtered = allLinks.filter(link =>
+                link.url.toLowerCase().includes(filter) ||
+                link.text.toLowerCase().includes(filter)
+            );
+            renderLinks(filtered, includeText);
+            document.getElementById('count').textContent = `${filtered.length} 个链接`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function clearAll() {
+            document.getElementById('htmlSource').value = '';
+            document.getElementById('filter').value = '';
+            document.getElementById('result').innerHTML = '<div style="color:#999; text-align:center; padding:40px;">粘贴 HTML 源码后点击"提取链接"</div>';
+            document.getElementById('count').textContent = '0 个链接';
+            allLinks = [];
+        }
+
+        function copyAll() {
+            if (allLinks.length === 0) return;
+            const text = allLinks.map(l => l.url).join('\n');
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const oldText = btn.textContent;
+                btn.textContent = '已复制!';
+                setTimeout(() => btn.textContent = oldText, 1500);
+            });
+        }
+    </script>
+</body>
+</html>
