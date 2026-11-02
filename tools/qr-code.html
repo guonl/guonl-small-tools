@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>二维码生成 - 工具大全</title>
+    <meta name="description" content="二维码生成 - 工具大全，纯前端本地运行的开发者小工具。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
         }
@@ -22,7 +24,7 @@
         .header a { color: white; text-decoration: none; font-size: 1.2rem; }
         .header h1 { font-size: 1.3rem; font-weight: 500; }
         .container {
-            max-width: 900px;
+            max-width: 1000px;
             margin: 30px auto;
             padding: 0 20px;
         }
@@ -109,14 +111,16 @@
             margin-top: 15px;
         }
     </style>
+    <link rel="stylesheet" href="../assets/common.css">
 </head>
 <body>
     <div class="header">
-        <a href="../home.html">← 返回</a>
+        <a href="../index.html">← 返回</a>
         <h1>二维码生成</h1>
     </div>
     <div class="container">
         <div class="tool-box">
+            <div class="network-hint">二维码由第三方服务 api.qrserver.com 生成，输入内容会发送到该服务，请勿填写敏感信息。</div>
             <div class="options">
                 <div class="option-group">
                     <label>尺寸</label>
@@ -162,22 +166,46 @@
             const result = document.getElementById('result');
 
             if (!content) {
-                alert('请输入内容');
+                showToast('请输入内容');
                 return;
             }
 
             const encoded = encodeURIComponent(content);
             const url = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encoded}&ecc=${level}`;
 
-            result.innerHTML = `<img src="${url}" alt="QR Code" onclick="downloadQR('${url}')">
-                <p>点击图片下载</p>`;
+            result.innerHTML = '<p>生成中...</p>';
+            const img = new Image();
+            img.alt = '二维码';
+            img.style.cursor = 'zoom-in';
+            img.onload = function() {
+                const hint = document.createElement('p');
+                hint.textContent = '点击图片下载';
+                result.innerHTML = '';
+                result.appendChild(img);
+                result.appendChild(hint);
+            };
+            img.onerror = function() {
+                result.innerHTML = '<p style="color:#dc2626;">生成失败，请检查网络后重试</p>';
+            };
+            img.onclick = function() {
+                downloadQR(url);
+            };
+            img.src = url;
         }
 
-        function downloadQR(url) {
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'qrcode.png';
-            a.click();
+        async function downloadQR(url) {
+            try {
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const objectUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = objectUrl;
+                a.download = 'qrcode.png';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+            } catch (e) {
+                window.open(url, '_blank');
+            }
         }
 
         function clearAll() {
@@ -185,5 +213,6 @@
             document.getElementById('result').innerHTML = '<p>输入内容后点击"生成二维码"</p>';
         }
     </script>
+    <script src="../assets/common.js"></script>
 </body>
 </html>

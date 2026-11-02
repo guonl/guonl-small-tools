@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>信息编解码 - 工具大全</title>
+    <meta name="description" content="在线信息编解码工具，支持 Unicode、URL、Base64、UTF-16、Hex、HTML 实体、JWT、Cookie、Gzip 等 24 种编码与解码方式，纯前端本地运行。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .header a { color: white; text-decoration: none; font-size: 1.2rem; }
+        .header h1 { font-size: 1.3rem; font-weight: 500; }
+
+        .container {
+            max-width: 1440px;
+            width: 100%;
+            margin: 22px auto;
+            padding: 0 20px 22px;
+            flex: 1;
+            display: flex;
+            min-height: 0;
+        }
+        .workbench {
+            display: grid;
+            grid-template-columns: 344px minmax(0, 1fr);
+            gap: 18px;
+            width: 100%;
+            min-height: 0;
+        }
+
+        /* 左侧方法面板 */
+        .method-panel {
+            background: #fff;
+            border: 1px solid #e8ecf1;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+        .method-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 18px 14px;
+            border-bottom: 1px solid #eef1f6;
+        }
+        .eyebrow {
+            display: block;
+            font-size: 0.68rem;
+            letter-spacing: 0.12em;
+            color: #9aa4b2;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .method-head h2 { font-size: 1.05rem; font-weight: 600; color: #1f2937; }
+        .badge {
+            flex: 0 0 auto;
+            padding: 3px 12px;
+            border-radius: 20px;
+            background: #eef2ff;
+            color: #4c51bf;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid #dfe6ff;
+        }
+
+        .method-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 8px; }
+        .group { padding-top: 14px; }
+        .group-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2px 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #374151;
+        }
+        .group-en {
+            font-size: 0.66rem;
+            letter-spacing: 0.1em;
+            color: #a4adba;
+            font-weight: 500;
+        }
+        .method-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .method {
+            text-align: left;
+            padding: 9px 10px;
+            border: 1px solid #e6eaf0;
+            border-radius: 9px;
+            background: #fbfcfe;
+            cursor: pointer;
+            font-family: inherit;
+            transition: border-color .18s, background .18s, box-shadow .18s;
+            min-width: 0;
+        }
+        .method:hover { border-color: #c3ccf5; background: #f7f9ff; }
+        .method .m-name {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #334155;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .method .m-desc {
+            display: block;
+            margin-top: 2px;
+            font-size: 0.7rem;
+            color: #98a2b3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .method.active {
+            border-color: #667eea;
+            background: #eef3ff;
+            box-shadow: 0 0 0 2px rgba(102,126,234,0.12);
+        }
+        .method.active .m-name { color: #4338ca; }
+        .method.active .m-desc { color: #6b7bd6; }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            padding: 14px 16px 16px;
+            border-top: 1px solid #eef1f6;
+            background: #fdfdff;
+        }
+        .btn {
+            border: 1px solid transparent;
+            border-radius: 9px;
+            padding: 10px 14px;
+            font-size: 0.86rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background .18s, border-color .18s, opacity .18s;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-weight: 500;
+        }
+        .btn-primary:hover { opacity: 0.92; }
+        .btn-primary:disabled { opacity: 0.6; cursor: default; }
+        .btn-ghost { background: #fff; border-color: #e2e8f0; color: #475569; }
+        .btn-ghost:hover { background: #f3f6fb; border-color: #cbd5e1; }
+
+        /* 右侧编辑区 */
+        .editor { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+        .field {
+            background: #fff;
+            border: 1px solid #e8ecf1;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+        .field-source { flex: 0 0 40%; min-height: 200px; }
+        .field-result { flex: 1; min-height: 240px; }
+        .field-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-bottom: 1px solid #eef1f6;
+            background: #fbfcfe;
+        }
+        .field-head .titles { display: flex; flex-direction: column; gap: 2px; }
+        .field-head .eyebrow { margin: 0; }
+        .field-head .f-name { font-size: 0.95rem; font-weight: 600; color: #1f2937; }
+        .field-head .spacer { flex: 1; }
+        .meta { font-size: 0.75rem; color: #98a2b3; white-space: nowrap; }
+        .note {
+            font-size: 0.72rem;
+            color: #6b7280;
+            background: #f3f4f6;
+            border-radius: 20px;
+            padding: 3px 10px;
+            white-space: nowrap;
+        }
+        .note[hidden] { display: none; }
+        .mini-btn {
+            border: 0;
+            background: transparent;
+            color: #5b6472;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: inherit;
+            padding: 5px 10px;
+            border-radius: 7px;
+        }
+        .mini-btn:hover { background: #eef1f6; color: #333; }
+
+        .source-wrap { flex: 1; display: flex; min-height: 0; }
+        textarea#source {
+            flex: 1;
+            width: 100%;
+            border: 0;
+            outline: 0;
+            resize: none;
+            padding: 16px 18px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.88rem;
+            line-height: 1.7;
+            color: #24292f;
+            background: #fff;
+        }
+        .result-body {
+            position: relative;
+            flex: 1;
+            overflow: auto;
+            padding: 16px 18px;
+            min-height: 0;
+        }
+        .result-body pre {
+            margin: 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.88rem;
+            line-height: 1.7;
+            color: #24292f;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .result-body.error pre { color: #b91c1c; }
+        .empty-hint {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a9b2c0;
+            font-size: 0.9rem;
+            pointer-events: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .empty-hint[hidden] { display: none; }
+
+        @media (max-height: 720px) and (min-width: 981px) {
+            .header { padding: 14px 20px; }
+            .container { margin: 14px auto; }
+            .field-source { min-height: 120px; }
+            .field-result { min-height: 140px; }
+            .field-head { padding: 8px 18px; }
+        }
+        @media (max-width: 980px) {
+            body { height: auto; overflow: visible; }
+            .container { display: block; }
+            .workbench { grid-template-columns: 1fr; }
+            .method-panel { max-height: none; }
+            .method-scroll { max-height: 46vh; }
+            .field-source { flex: none; height: 240px; }
+            .field-result { flex: none; height: 300px; }
+        }
+        @media (max-width: 480px) {
+            .method-grid { grid-template-columns: 1fr 1fr; }
+            .actions { flex-wrap: wrap; }
+            .btn-primary { flex: 1 0 100%; }
+        }
+    </style>
+    <link rel="stylesheet" href="../assets/common.css">
+</head>
+<body>
+    <div class="header">
+        <a href="../index.html">← 返回</a>
+        <h1>信息编解码</h1>
+    </div>
+
+    <div class="container">
+        <div class="workbench">
+            <aside class="method-panel">
+                <div class="method-head">
+                    <div>
+                        <span class="eyebrow">Method</span>
+                        <h2>转换方式</h2>
+                    </div>
+                    <span class="badge" id="methodCount">24 种</span>
+                </div>
+                <div class="method-scroll" id="methods"></div>
+                <div class="actions">
+                    <button class="btn btn-primary" id="btnConvert">转换</button>
+                    <button class="btn btn-ghost" id="btnSwap" title="把转换结果放回输入框">结果转输入</button>
+                    <button class="btn btn-ghost" id="btnClear">清空</button>
+                </div>
+            </aside>
+
+            <section class="editor">
+                <div class="field field-source">
+                    <div class="field-head">
+                        <div class="titles">
+                            <span class="eyebrow">Source</span>
+                            <span class="f-name">输入内容</span>
+                        </div>
+                        <span class="spacer"></span>
+                        <span class="meta" id="srcMeta"></span>
+                    </div>
+                    <div class="source-wrap">
+                        <textarea id="source" spellcheck="false" placeholder="粘贴需要转换的字符串，Ctrl/⌘ + Enter 执行转换"></textarea>
+                    </div>
+                </div>
+
+                <div class="field field-result">
+                    <div class="field-head">
+                        <div class="titles">
+                            <span class="eyebrow">Result</span>
+                            <span class="f-name">转换结果</span>
+                        </div>
+                        <span class="spacer"></span>
+                        <span class="note" id="resultNote" hidden></span>
+                        <span class="meta" id="resMeta"></span>
+                        <button class="mini-btn" id="btnCopy">复制</button>
+                    </div>
+                    <div class="result-body" id="resultBody">
+                        <pre id="output"></pre>
+                        <div class="empty-hint" id="emptyHint">选择转换方式并输入内容，结果将显示在这里</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var source = $('source');
+        var output = $('output');
+        var resultBody = $('resultBody');
+        var emptyHint = $('emptyHint');
+        var resMeta = $('resMeta');
+        var srcMeta = $('srcMeta');
+        var resultNote = $('resultNote');
+        var convertBtn = $('btnConvert');
+
+        /* ---------- 基础工具 ---------- */
+        function utf8Encode(str) { return new TextEncoder().encode(str); }
+        function utf8Decode(bytes, fatal) { return new TextDecoder('utf-8', { fatal: !!fatal }).decode(bytes); }
+        function countLines(text) {
+            if (!text) return 0;
+            return text.split('\n').length;
+        }
+        function bytesToBase64(bytes) {
+            var binary = '';
+            var chunk = 0x8000;
+            for (var i = 0; i < bytes.length; i += chunk) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            return btoa(binary);
+        }
+        function base64ToBytes(input) {
+            var cleaned = input.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+            if (!cleaned) throw new Error('内容为空，无法按 Base64 解码');
+            var bare = cleaned.replace(/=+$/, '');
+            if (!/^[A-Za-z0-9+/]*$/.test(bare)) throw new Error('包含非法的 Base64 字符');
+            var padded = bare + new Array((4 - (bare.length % 4)) % 4 + 1).join('=');
+            var binary;
+            try {
+                binary = atob(padded);
+            } catch (e) {
+                throw new Error('Base64 内容不完整或格式错误');
+            }
+            var out = new Uint8Array(binary.length);
+            for (var i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+            return out;
+        }
+        function bytesToHex(bytes) {
+            var s = '';
+            for (var i = 0; i < bytes.length; i++) s += bytes[i].toString(16).padStart(2, '0');
+            return s.toUpperCase();
+        }
+        function hexToBytes(input) {
+            var cleaned = input.replace(/0x/gi, '').replace(/\\x/gi, '').replace(/[\s,;:_-]/g, '');
+            if (!cleaned) throw new Error('内容为空，无法解析十六进制');
+            if (!/^[0-9a-fA-F]+$/.test(cleaned)) throw new Error('包含非十六进制字符');
+            if (cleaned.length % 2) throw new Error('十六进制长度必须为偶数');
+            var out = new Uint8Array(cleaned.length / 2);
+            for (var i = 0; i < out.length; i++) {
+                out[i] = parseInt(cleaned.substr(i * 2, 2), 16);
+            }
+            return out;
+        }
+        function hexSlice(bytes, start, len) {
+            var s = '';
+            for (var i = start; i < start + len; i++) s += bytes[i].toString(16).padStart(2, '0');
+            return s.toUpperCase();
+        }
+        function decodeTextOrThrow(bytes, hint) {
+            try {
+                return utf8Decode(bytes, true);
+            } catch (e) {
+                throw new Error(hint || '解码结果不是有效的 UTF-8 文本，可能是二进制数据');
+            }
+        }
+
+        /* ---------- MD5 ---------- */
+        function md5(string) {
+            function rotateLeft(lValue, iShiftBits) {
+                return (lValue << iShiftBits) | (lValue >>> (32 - iShiftBits));
+            }
+            function addUnsigned(lX, lY) {
+                var lX8 = (lX & 0x80000000);
+                var lY8 = (lY & 0x80000000);
+                var lX4 = (lX & 0x40000000);
+                var lY4 = (lY & 0x40000000);
+                var lResult = (lX & 0x3FFFFFFF) + (lY & 0x3FFFFFFF);
+                if (lX4 & lY4) return (lResult ^ 0x80000000 ^ lX8 ^ lY8);
+                if (lX4 | lY4) {
+                    if (lResult & 0x40000000) return (lResult ^ 0xC0000000 ^ lX8 ^ lY8);
+                    return (lResult ^ 0x40000000 ^ lX8 ^ lY8);
+                }
+                return (lResult ^ lX8 ^ lY8);
+            }
+            function f(x, y, z) { return (x & y) | ((~x) & z); }
+            function g(x, y, z) { return (x & z) | (y & (~z)); }
+            function h(x, y, z) { return (x ^ y ^ z); }
+            function i(x, y, z) { return (y ^ (x | (~z))); }
+            function ff(a, b, c, d, x, s, ac) {
+                a = addUnsigned(a, addUnsigned(addUnsigned(f(b, c, d), x), ac));
+                return addUnsigned(rotateLeft(a, s), b);
+            }
+            function gg(a, b, c, d, x, s, ac) {
+                a = addUnsigned(a, addUnsigned(addUnsigned(g(b, c, d), x), ac));
+                return addUnsigned(rotateLeft(a, s), b);
+            }
+            function hh(a, b, c, d, x, s, ac) {
+                a = addUnsigned(a, addUnsigned(addUnsigned(h(b, c, d), x), ac));
+                return addUnsigned(rotateLeft(a, s), b);
+            }
+            function ii(a, b, c, d, x, s, ac) {
+                a = addUnsigned(a, addUnsigned(addUnsigned(i(b, c, d), x), ac));
+                return addUnsigned(rotateLeft(a, s), b);
+            }
+            function convertToWordArray(str) {
+                var lWordCount;
+                var lMessageLength = str.length;
+                var lNumberOfWordsTemp1 = lMessageLength + 8;
+                var lNumberOfWordsTemp2 = (lNumberOfWordsTemp1 - (lNumberOfWordsTemp1 % 64)) / 64;
+                var lNumberOfWords = (lNumberOfWordsTemp2 + 1) * 16;
+                var lWordArray = new Array(lNumberOfWords - 1);
+                var lBytePosition = 0;
+                var lByteCount = 0;
+                while (lByteCount < lMessageLength) {
+                    lWordCount = (lByteCount - (lByteCount % 4)) / 4;
+                    lBytePosition = (lByteCount % 4) * 8;
+                    lWordArray[lWordCount] = (lWordArray[lWordCount] | (str.charCodeAt(lByteCount) << lBytePosition));
+                    lByteCount++;
+                }
+                lWordCount = (lByteCount - (lByteCount % 4)) / 4;
+                lBytePosition = (lByteCount % 4) * 8;
+                lWordArray[lWordCount] = lWordArray[lWordCount] | (0x80 << lBytePosition);
+                lWordArray[lNumberOfWords - 2] = lMessageLength << 3;
+                lWordArray[lNumberOfWords - 1] = lMessageLength >>> 29;
+                return lWordArray;
+            }
+            function wordToHex(lValue) {
+                var wordToHexValue = '', wordToHexValueTemp = '', lByte, lCount;
+                for (lCount = 0; lCount <= 3; lCount++) {
+                    lByte = (lValue >>> (lCount * 8)) & 255;
+                    wordToHexValueTemp = '0' + lByte.toString(16);
+                    wordToHexValue = wordToHexValue + wordToHexValueTemp.substr(wordToHexValueTemp.length - 2, 2);
+                }
+                return wordToHexValue;
+            }
+            var x = [];
+            var k, AA, BB, CC, DD, a, b, c, d;
+            var S11 = 7, S12 = 12, S13 = 17, S14 = 22;
+            var S21 = 5, S22 = 9, S23 = 14, S24 = 20;
+            var S31 = 4, S32 = 11, S33 = 16, S34 = 23;
+            var S41 = 6, S42 = 10, S43 = 15, S44 = 21;
+            string = unescape(encodeURIComponent(string));
+            x = convertToWordArray(string);
+            a = 0x67452301; b = 0xEFCDAB89; c = 0x98BADCFE; d = 0x10325476;
+            for (k = 0; k < x.length; k += 16) {
+                AA = a; BB = b; CC = c; DD = d;
+                a = ff(a, b, c, d, x[k + 0], S11, 0xD76AA478);
+                d = ff(d, a, b, c, x[k + 1], S12, 0xE8C7B756);
+                c = ff(c, d, a, b, x[k + 2], S13, 0x242070DB);
+                b = ff(b, c, d, a, x[k + 3], S14, 0xC1BDCEEE);
+                a = ff(a, b, c, d, x[k + 4], S11, 0xF57C0FAF);
+                d = ff(d, a, b, c, x[k + 5], S12, 0x4787C62A);
+                c = ff(c, d, a, b, x[k + 6], S13, 0xA8304613);
+                b = ff(b, c, d, a, x[k + 7], S14, 0xFD469501);
+                a = ff(a, b, c, d, x[k + 8], S11, 0x698098D8);
+                d = ff(d, a, b, c, x[k + 9], S12, 0x8B44F7AF);
+                c = ff(c, d, a, b, x[k + 10], S13, 0xFFFF5BB1);
+                b = ff(b, c, d, a, x[k + 11], S14, 0x895CD7BE);
+                a = ff(a, b, c, d, x[k + 12], S11, 0x6B901122);
+                d = ff(d, a, b, c, x[k + 13], S12, 0xFD987193);
+                c = ff(c, d, a, b, x[k + 14], S13, 0xA679438E);
+                b = ff(b, c, d, a, x[k + 15], S14, 0x49B40821);
+                a = gg(a, b, c, d, x[k + 1], S21, 0xF61E2562);
+                d = gg(d, a, b, c, x[k + 6], S22, 0xC040B340);
+                c = gg(c, d, a, b, x[k + 11], S23, 0x265E5A51);
+                b = gg(b, c, d, a, x[k + 0], S24, 0xE9B6C7AA);
+                a = gg(a, b, c, d, x[k + 5], S21, 0xD62F105D);
+                d = gg(d, a, b, c, x[k + 10], S22, 0x2441453);
+                c = gg(c, d, a, b, x[k + 15], S23, 0xD8A1E681);
+                b = gg(b, c, d, a, x[k + 4], S24, 0xE7D3FBC8);
+                a = gg(a, b, c, d, x[k + 9], S21, 0x21E1CDE6);
+                d = gg(d, a, b, c, x[k + 14], S22, 0xC33707D6);
+                c = gg(c, d, a, b, x[k + 3], S23, 0xF4D50D87);
+                b = gg(b, c, d, a, x[k + 8], S24, 0x455A14ED);
+                a = gg(a, b, c, d, x[k + 13], S21, 0xA9E3E905);
+                d = gg(d, a, b, c, x[k + 2], S22, 0xFCEFA3F8);
+                c = gg(c, d, a, b, x[k + 7], S23, 0x676F02D9);
+                b = gg(b, c, d, a, x[k + 12], S24, 0x8D2A4C8A);
+                a = hh(a, b, c, d, x[k + 5], S31, 0xFFFA3942);
+                d = hh(d, a, b, c, x[k + 8], S32, 0x8771F681);
+                c = hh(c, d, a, b, x[k + 11], S33, 0x6D9D6122);
+                b = hh(b, c, d, a, x[k + 14], S34, 0xFDE5380C);
+                a = hh(a, b, c, d, x[k + 1], S31, 0xA4BEEA44);
+                d = hh(d, a, b, c, x[k + 4], S32, 0x4BDECFA9);
+                c = hh(c, d, a, b, x[k + 7], S33, 0xF6BB4B60);
+                b = hh(b, c, d, a, x[k + 10], S34, 0xBEBFBC70);
+                a = hh(a, b, c, d, x[k + 13], S31, 0x289B7EC6);
+                d = hh(d, a, b, c, x[k + 0], S32, 0xEAA127FA);
+                c = hh(c, d, a, b, x[k + 3], S33, 0xD4EF3085);
+                b = hh(b, c, d, a, x[k + 6], S34, 0x4881D05);
+                a = hh(a, b, c, d, x[k + 9], S31, 0xD9D4D039);
+                d = hh(d, a, b, c, x[k + 12], S32, 0xE6DB99E5);
+                c = hh(c, d, a, b, x[k + 15], S33, 0x1FA27CF8);
+                b = hh(b, c, d, a, x[k + 2], S34, 0xC4AC5665);
+                a = ii(a, b, c, d, x[k + 0], S41, 0xF4292244);
+                d = ii(d, a, b, c, x[k + 7], S42, 0x432AFF97);
+                c = ii(c, d, a, b, x[k + 14], S43, 0xAB9423A7);
+                b = ii(b, c, d, a, x[k + 5], S44, 0xFC93A039);
+                a = ii(a, b, c, d, x[k + 12], S41, 0x655B59C3);
+                d = ii(d, a, b, c, x[k + 3], S42, 0x8F0CCC92);
+                c = ii(c, d, a, b, x[k + 10], S43, 0xFFEFF47D);
+                b = ii(b, c, d, a, x[k + 1], S44, 0x85845DD1);
+                a = ii(a, b, c, d, x[k + 8], S41, 0x6FA87E4F);
+                d = ii(d, a, b, c, x[k + 15], S42, 0xFE2CE6E0);
+                c = ii(c, d, a, b, x[k + 6], S43, 0xA3014314);
+                b = ii(b, c, d, a, x[k + 13], S44, 0x4E0811A1);
+                a = ii(a, b, c, d, x[k + 4], S41, 0xF7537E82);
+                d = ii(d, a, b, c, x[k + 11], S42, 0xBD3AF235);
+                c = ii(c, d, a, b, x[k + 2], S43, 0x2AD7D2BB);
+                b = ii(b, c, d, a, x[k + 9], S44, 0xEB86D391);
+                a = addUnsigned(a, AA);
+                b = addUnsigned(b, BB);
+                c = addUnsigned(c, CC);
+                d = addUnsigned(d, DD);
+            }
+            return (wordToHex(a) + wordToHex(b) + wordToHex(c) + wordToHex(d)).toLowerCase();
+        }
+
+        /* ---------- SHA-1 ---------- */
+        function sha1(str) {
+            var bytes = utf8Encode(str);
+            var ml = bytes.length;
+            var total = (((ml + 9) + 63) >> 6) << 6;
+            var buf = new Uint8Array(total);
+            buf.set(bytes);
+            buf[ml] = 0x80;
+            var dv = new DataView(buf.buffer);
+            var bits = ml * 8;
+            dv.setUint32(total - 8, Math.floor(bits / 0x100000000), false);
+            dv.setUint32(total - 4, bits >>> 0, false);
+            var h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+            var w = new Uint32Array(80);
+            for (var i = 0; i < total; i += 64) {
+                for (var j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4, false);
+                for (j = 16; j < 80; j++) {
+                    var xr = w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16];
+                    w[j] = (xr << 1) | (xr >>> 31);
+                }
+                var a = h0, b = h1, c = h2, d = h3, e = h4;
+                for (j = 0; j < 80; j++) {
+                    var f, k;
+                    if (j < 20) { f = (b & c) | ((~b) & d); k = 0x5A827999; }
+                    else if (j < 40) { f = b ^ c ^ d; k = 0x6ED9EBA1; }
+                    else if (j < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
+                    else { f = b ^ c ^ d; k = 0xCA62C1D6; }
+                    var t = ((((a << 5) | (a >>> 27)) >>> 0) + (f >>> 0) + e + k + w[j]) >>> 0;
+                    e = d; d = c; c = ((b << 30) | (b >>> 2)) >>> 0; b = a; a = t;
+                }
+                h0 = (h0 + a) >>> 0;
+                h1 = (h1 + b) >>> 0;
+                h2 = (h2 + c) >>> 0;
+                h3 = (h3 + d) >>> 0;
+                h4 = (h4 + e) >>> 0;
+            }
+            return [h0, h1, h2, h3, h4].map(function (v) {
+                return v.toString(16).padStart(8, '0');
+            }).join('');
+        }
+
+        /* ---------- 编码实现 ---------- */
+        function unicodeEncode(str) {
+            var out = '';
+            for (var ch of str) {
+                for (var i = 0; i < ch.length; i++) {
+                    var code = ch.charCodeAt(i);
+                    out += code > 127 ? '\\u' + code.toString(16).padStart(4, '0') : ch.charAt(i);
+                }
+            }
+            return out;
+        }
+        function unicodeDecode(str) {
+            var count = 0;
+            var out = str.replace(/\\u\{([0-9a-fA-F]{1,6})\}|\\u([0-9a-fA-F]{4})/g, function (m, braced, plain) {
+                count++;
+                var cp = parseInt(braced || plain, 16);
+                try {
+                    return String.fromCodePoint(cp);
+                } catch (e) {
+                    return m;
+                }
+            });
+            if (!count) throw new Error('未找到 \\uXXXX 形式的 Unicode 编码');
+            return out;
+        }
+        function utf16Encode(str) {
+            var out = '';
+            for (var i = 0; i < str.length; i++) {
+                out += '\\x' + str.charCodeAt(i).toString(16).padStart(4, '0');
+            }
+            return out;
+        }
+        function utf16Decode(str) {
+            var count = 0;
+            var out = str.replace(/\\x([0-9a-fA-F]{2,4})|\\u([0-9a-fA-F]{4})/g, function (m, hex, uni) {
+                count++;
+                return String.fromCharCode(parseInt(hex || uni, 16));
+            });
+            if (!count) throw new Error('未找到 \\xXXXX 或 \\uXXXX 形式的内容');
+            return out;
+        }
+        function strEscape(str) {
+            var out = '';
+            for (var ch of str) {
+                var c = ch.codePointAt(0);
+                if (ch === '\\') out += '\\\\';
+                else if (ch === '"') out += '\\"';
+                else if (ch === "'") out += "\\'";
+                else if (ch === '\n') out += '\\n';
+                else if (ch === '\r') out += '\\r';
+                else if (ch === '\t') out += '\\t';
+                else if (ch === '\b') out += '\\b';
+                else if (ch === '\f') out += '\\f';
+                else if (c < 0x20) out += '\\u' + c.toString(16).padStart(4, '0');
+                else out += ch;
+            }
+            return out;
+        }
+        function strUnescape(str) {
+            var out = '';
+            var i = 0;
+            var count = 0;
+            while (i < str.length) {
+                var ch = str.charAt(i);
+                if (ch !== '\\') { out += ch; i++; continue; }
+                var n = str.charAt(i + 1);
+                if (!n) throw new Error('结尾存在孤立的反斜杠 \\');
+                count++;
+                if (n === 'n') { out += '\n'; i += 2; }
+                else if (n === 'r') { out += '\r'; i += 2; }
+                else if (n === 't') { out += '\t'; i += 2; }
+                else if (n === 'b') { out += '\b'; i += 2; }
+                else if (n === 'f') { out += '\f'; i += 2; }
+                else if (n === 'v') { out += '\v'; i += 2; }
+                else if (n === '0') { out += '\0'; i += 2; }
+                else if (n === 'x') {
+                    var hx = str.substr(i + 2, 2);
+                    if (!/^[0-9a-fA-F]{2}$/.test(hx)) throw new Error('\\x 后应为 2 位十六进制数');
+                    out += String.fromCharCode(parseInt(hx, 16));
+                    i += 4;
+                } else if (n === 'u') {
+                    if (str.charAt(i + 2) === '{') {
+                        var end = str.indexOf('}', i + 3);
+                        if (end < 0) throw new Error('\\u{ 缺少右花括号');
+                        var cpHex = str.slice(i + 3, end);
+                        if (!/^[0-9a-fA-F]{1,6}$/.test(cpHex)) throw new Error('\\u{} 内应为十六进制数');
+                        out += String.fromCodePoint(parseInt(cpHex, 16));
+                        i = end + 1;
+                    } else {
+                        var ux = str.substr(i + 2, 4);
+                        if (!/^[0-9a-fA-F]{4}$/.test(ux)) throw new Error('\\u 后应为 4 位十六进制数');
+                        out += String.fromCharCode(parseInt(ux, 16));
+                        i += 6;
+                    }
+                } else {
+                    out += n;
+                    i += 2;
+                }
+            }
+            if (!count) throw new Error('未找到需要还原的转义字符');
+            return out;
+        }
+
+        var HTML_NAMED = {
+            amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00A0',
+            copy: '©', reg: '®', trade: '™', hellip: '…', mdash: '—', ndash: '–',
+            laquo: '«', raquo: '»', ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’',
+            times: '×', divide: '÷', deg: '°', plusmn: '±', sup2: '²', sup3: '³',
+            frac12: '½', frac14: '¼', frac34: '¾', euro: '€', pound: '£', yen: '¥',
+            cent: '¢', sect: '§', para: '¶', middot: '·', bull: '•', dagger: '†',
+            larr: '←', rarr: '→', uarr: '↑', darr: '↓', harr: '↔', infin: '∞',
+            ne: '≠', le: '≤', ge: '≥', asymp: '≈', radic: '√', sum: '∑', minus: '−'
+        };
+        function htmlEncode(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function htmlDeepEncode(str) {
+            var out = '';
+            for (var ch of str) {
+                out += '&#' + ch.codePointAt(0) + ';';
+            }
+            return out;
+        }
+        function htmlDecode(str) {
+            var count = 0;
+            var out = str.replace(/&(#[xX]?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g, function (m, body) {
+                count++;
+                if (body.charAt(0) === '#') {
+                    var isHex = body.charAt(1) === 'x' || body.charAt(1) === 'X';
+                    var code = parseInt(body.slice(isHex ? 2 : 1), isHex ? 16 : 10);
+                    if (!isFinite(code) || code < 0 || code > 0x10FFFF) return m;
+                    try { return String.fromCodePoint(code); } catch (e) { return m; }
+                }
+                var lower = body.toLowerCase();
+                return Object.prototype.hasOwnProperty.call(HTML_NAMED, lower) ? HTML_NAMED[lower] : m;
+            });
+            if (!count) throw new Error('未找到 HTML 实体');
+            return out;
+        }
+        function jsStringEscape(str) {
+            return str.replace(/\\/g, '\\\\')
+                .replace(/"/g, '\\"')
+                .replace(/\r/g, '\\r')
+                .replace(/\n/g, '\\n')
+                .replace(/\t/g, '\\t')
+                .replace(/<\/script/gi, '<\\/script');
+        }
+        function htmlToJs(str) {
+            var lines = str.split(/\r?\n/);
+            return lines.map(function (line) {
+                return 'document.write("' + jsStringEscape(line) + '\\n");';
+            }).join('\n');
+        }
+        async function gzipEncode(str) {
+            if (typeof CompressionStream === 'undefined') {
+                throw new Error('当前浏览器不支持 Gzip，请使用较新版本的 Chrome、Edge 或 Safari');
+            }
+            var stream = new Blob([utf8Encode(str)]).stream().pipeThrough(new CompressionStream('gzip'));
+            var buf = await new Response(stream).arrayBuffer();
+            return bytesToBase64(new Uint8Array(buf));
+        }
+        async function gzipDecode(str) {
+            if (typeof DecompressionStream === 'undefined') {
+                throw new Error('当前浏览器不支持 Gzip 解压，请使用较新版本的 Chrome、Edge 或 Safari');
+            }
+            var bytes = base64ToBytes(str);
+            var buf;
+            try {
+                var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+                buf = await new Response(stream).arrayBuffer();
+            } catch (e) {
+                throw new Error('解压失败：输入可能不是 Gzip 压缩后的 Base64 数据');
+            }
+            return decodeTextOrThrow(new Uint8Array(buf), '解压成功，但内容不是有效的 UTF-8 文本');
+        }
+        function parseUrlParams(str) {
+            var q = str.trim();
+            var qi = q.indexOf('?');
+            if (qi >= 0) q = q.slice(qi + 1);
+            var hi = q.indexOf('#');
+            if (hi >= 0) q = q.slice(0, hi);
+            if (!q || q.indexOf('=') < 0) throw new Error('未识别到 URL 参数，请输入 a=1&b=2 或包含参数的完整链接');
+            var sp = new URLSearchParams(q);
+            var obj = Object.create(null);
+            var has = false;
+            sp.forEach(function (value, key) {
+                has = true;
+                if (key in obj) {
+                    if (Array.isArray(obj[key])) obj[key].push(value);
+                    else obj[key] = [obj[key], value];
+                } else {
+                    obj[key] = value;
+                }
+            });
+            if (!has) throw new Error('未解析出任何参数');
+            return JSON.stringify(obj, null, 2);
+        }
+        function parseCookie(str) {
+            var s = str.trim().replace(/^cookie\s*:\s*/i, '');
+            var parts = s.split(';').map(function (p) { return p.trim(); }).filter(Boolean);
+            if (!parts.length) throw new Error('未识别到 Cookie 内容');
+            var obj = Object.create(null);
+            parts.forEach(function (p) {
+                var i = p.indexOf('=');
+                if (i < 0) return;
+                var key = p.slice(0, i).trim();
+                var value = p.slice(i + 1).trim();
+                if (!key) return;
+                try { value = decodeURIComponent(value); } catch (e) {}
+                obj[key] = value;
+            });
+            if (!Object.keys(obj).length) throw new Error('未解析出 Cookie 键值对');
+            return JSON.stringify(obj, null, 2);
+        }
+        function decodeJwt(str) {
+            var parts = str.trim().split('.');
+            if (parts.length < 2) throw new Error('不是有效的 JWT，应以 . 分隔为 3 段');
+            function decodeSegment(seg) {
+                var text = decodeTextOrThrow(base64ToBytes(seg), 'JWT 段落不是有效的 Base64URL 编码');
+                try {
+                    return JSON.stringify(JSON.parse(text), null, 2);
+                } catch (e) {
+                    return text;
+                }
+            }
+            var out = 'Header\n' + decodeSegment(parts[0]) + '\n\nPayload\n' + decodeSegment(parts[1]);
+            if (parts[2]) out += '\n\nSignature\n' + parts[2] + '\n（签名未校验，仅解码展示）';
+            return out;
+        }
+
+        /* ---------- Proto Hex 通用解析 ---------- */
+        function readVarint(bytes, state, limit) {
+            var result = 0n;
+            var shift = 0n;
+            var count = 0;
+            while (state.pos < limit) {
+                var b = bytes[state.pos++];
+                result |= BigInt(b & 0x7f) << shift;
+                shift += 7n;
+                count++;
+                if (!(b & 0x80)) return result;
+                if (count > 10) throw new Error('varint 过长');
+            }
+            throw new Error('数据在 varint 处意外结束');
+        }
+        function isPrintableText(text) {
+            if (!text) return false;
+            for (var i = 0; i < text.length; i++) {
+                var c = text.charCodeAt(i);
+                if (c === 9 || c === 10 || c === 13) continue;
+                if (c < 0x20 || c === 0xFFFD) return false;
+            }
+            return true;
+        }
+        function parseProto(bytes, depth) {
+            if (depth > 8) throw new Error('嵌套层级过深');
+            var state = { pos: 0 };
+            var groups = new Map();
+            var guard = 0;
+            while (state.pos < bytes.length) {
+                if (++guard > 200000) throw new Error('字段过多');
+                var key = readVarint(bytes, state, bytes.length);
+                var wire = Number(key & 7n);
+                var field = Number(key >> 3n);
+                if (field <= 0) throw new Error('字段编号非法');
+                var value;
+                if (wire === 0) {
+                    var v = readVarint(bytes, state, bytes.length);
+                    value = v <= 9007199254740991n ? Number(v) : v.toString();
+                } else if (wire === 1) {
+                    if (state.pos + 8 > bytes.length) throw new Error('fixed64 数据不完整');
+                    value = '0x' + hexSlice(bytes, state.pos, 8);
+                    state.pos += 8;
+                } else if (wire === 2) {
+                    var len = Number(readVarint(bytes, state, bytes.length));
+                    if (state.pos + len > bytes.length) throw new Error('长度前缀超出数据范围');
+                    var payload = bytes.subarray(state.pos, state.pos + len);
+                    state.pos += len;
+                    value = interpretPayload(payload, depth);
+                } else if (wire === 5) {
+                    if (state.pos + 4 > bytes.length) throw new Error('fixed32 数据不完整');
+                    value = '0x' + hexSlice(bytes, state.pos, 4);
+                    state.pos += 4;
+                } else {
+                    throw new Error('不支持的 wire type：' + wire);
+                }
+                if (!groups.has(field)) groups.set(field, []);
+                groups.get(field).push(value);
+            }
+            var out = {};
+            groups.forEach(function (arr, field) {
+                out[field] = arr.length === 1 ? arr[0] : arr;
+            });
+            return out;
+        }
+        function interpretPayload(payload, depth) {
+            if (!payload.length) return '';
+            var text = null;
+            try {
+                var decoded = utf8Decode(payload, true);
+                if (isPrintableText(decoded)) text = decoded;
+            } catch (e) {}
+            if (text !== null) return text;
+            try {
+                var nested = parseProto(payload, depth + 1);
+                if (Object.keys(nested).length) return nested;
+            } catch (e) {}
+            return '0x' + hexSlice(payload, 0, payload.length);
+        }
+        function protoHexDecode(str) {
+            var bytes = hexToBytes(str);
+            if (!bytes.length) throw new Error('内容为空');
+            var parsed;
+            try {
+                parsed = parseProto(bytes, 0);
+            } catch (e) {
+                throw new Error('无法解析为合法的 Protobuf 数据：' + e.message);
+            }
+            if (!Object.keys(parsed).length) throw new Error('未解析出任何字段');
+            return JSON.stringify(parsed, null, 2);
+        }
+
+        /* ---------- 方法注册表 ---------- */
+        var METHODS = {
+            'unicode-encode': { name: 'Unicode 编码', desc: '\\u 开头', run: function (s) { return { text: unicodeEncode(s) }; } },
+            'url-encode': { name: 'URL 编码', desc: '% 开头', run: function (s) { return { text: encodeURIComponent(s) }; } },
+            'base64-encode': { name: 'Base64 编码', desc: 'UTF-8 文本', run: function (s) { return { text: bytesToBase64(utf8Encode(s)) }; } },
+            'utf16-encode': { name: 'UTF-16 编码', desc: '\\x 开头', run: function (s) { return { text: utf16Encode(s) }; } },
+            'hex-encode': { name: '十六进制编码', desc: '每字节两位', run: function (s) { return { text: bytesToHex(utf8Encode(s)) }; } },
+            'md5': { name: 'MD5 计算', desc: '32 位小写', run: function (s) { return { text: md5(s), note: '哈希不可逆' }; } },
+            'sha1': { name: 'SHA-1 计算', desc: '40 位小写', run: function (s) { return { text: sha1(s), note: '哈希不可逆' }; } },
+            'html-encode': { name: 'HTML 普通编码', desc: '转义 & < > 等', run: function (s) { return { text: htmlEncode(s) }; } },
+            'html-deep-encode': { name: 'HTML 深度编码', desc: '全字符实体', run: function (s) { return { text: htmlDeepEncode(s) }; } },
+            'html-to-js': { name: 'HTML 转 JS', desc: 'document.write', run: function (s) { return { text: htmlToJs(s) }; } },
+            'str-escape': { name: '字符串转义', desc: '\\n \\" 等', run: function (s) { return { text: strEscape(s) }; } },
+            'gzip-encode': { name: 'Gzip 压缩', desc: 'Base64 输出', run: async function (s) { return { text: await gzipEncode(s) }; } },
+
+            'unicode-decode': { name: 'Unicode 解码', desc: '\\u 转中文', run: function (s) { return { text: unicodeDecode(s) }; } },
+            'url-decode': {
+                name: 'URL 解码', desc: '% 还原',
+                run: function (s) {
+                    try { return { text: decodeURIComponent(s) }; }
+                    catch (e) { throw new Error('URL 解码失败：存在不完整或非法的 % 转义'); }
+                }
+            },
+            'base64-decode': {
+                name: 'Base64 解码', desc: '还原 UTF-8',
+                run: function (s) {
+                    var bytes = base64ToBytes(s);
+                    return { text: decodeTextOrThrow(bytes, '解码结果不是有效的 UTF-8 文本，可能是图片等二进制数据') };
+                }
+            },
+            'utf16-decode': { name: 'UTF-16 解码', desc: '\\x 还原', run: function (s) { return { text: utf16Decode(s) }; } },
+            'hex-decode': {
+                name: 'Hex 转文本', desc: '十六进制还原',
+                run: function (s) {
+                    var bytes = hexToBytes(s);
+                    return { text: decodeTextOrThrow(bytes, 'Hex 解码结果不是有效的 UTF-8 文本') };
+                }
+            },
+            'html-decode': { name: 'HTML 实体解码', desc: '&amp; → &', run: function (s) { return { text: htmlDecode(s) }; } },
+            'str-unescape': { name: '字符串去转义', desc: '还原 \\n 等', run: function (s) { return { text: strUnescape(s) }; } },
+            'url-params': { name: 'URL 参数解析', desc: '转 JSON', run: function (s) { return { text: parseUrlParams(s), note: 'JSON' }; } },
+            'cookie-parse': { name: 'Cookie 解析', desc: '转 JSON', run: function (s) { return { text: parseCookie(s), note: 'JSON' }; } },
+            'jwt-decode': { name: 'JWT 解码', desc: 'Header + Payload', run: function (s) { return { text: decodeJwt(s), note: '未校验签名' }; } },
+            'gzip-decode': { name: 'Gzip 解压', desc: 'Base64 输入', run: async function (s) { return { text: await gzipDecode(s) }; } },
+            'proto-hex': { name: 'Proto Hex 解析', desc: '通用转 JSON', run: function (s) { return { text: protoHexDecode(s), note: '无 schema 推断' }; } }
+        };
+
+        var GROUPS = [
+            { label: '加密', en: 'Encode', ids: ['unicode-encode', 'url-encode', 'utf16-encode', 'base64-encode', 'md5', 'hex-encode', 'sha1', 'html-encode', 'html-deep-encode', 'html-to-js', 'gzip-encode', 'str-escape'] },
+            { label: '解密', en: 'Decode', ids: ['unicode-decode', 'url-decode', 'utf16-decode', 'base64-decode', 'hex-decode', 'html-decode', 'str-unescape', 'url-params', 'cookie-parse', 'jwt-decode', 'gzip-decode', 'proto-hex'] }
+        ];
+        var TOTAL = GROUPS.reduce(function (n, g) { return n + g.ids.length; }, 0);
+
+        var currentMethod = 'unicode-encode';
+        var lastText = '';
+        var runToken = 0;
+
+        /* ---------- 渲染方法列表 ---------- */
+        function renderMethods() {
+            var host = $('methods');
+            host.innerHTML = '';
+            GROUPS.forEach(function (group) {
+                var section = document.createElement('section');
+                section.className = 'group';
+
+                var head = document.createElement('div');
+                head.className = 'group-head';
+                var label = document.createElement('span');
+                label.textContent = group.label;
+                var en = document.createElement('span');
+                en.className = 'group-en';
+                en.textContent = group.en;
+                head.appendChild(label);
+                head.appendChild(en);
+                section.appendChild(head);
+
+                var grid = document.createElement('div');
+                grid.className = 'method-grid';
+                group.ids.forEach(function (id) {
+                    var m = METHODS[id];
+                    if (!m) return;
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'method' + (id === currentMethod ? ' active' : '');
+                    btn.dataset.method = id;
+                    btn.title = m.name + '（' + m.desc + '）';
+                    var name = document.createElement('span');
+                    name.className = 'm-name';
+                    name.textContent = m.name;
+                    var desc = document.createElement('span');
+                    desc.className = 'm-desc';
+                    desc.textContent = m.desc;
+                    btn.appendChild(name);
+                    btn.appendChild(desc);
+                    btn.addEventListener('click', function () { selectMethod(id); });
+                    grid.appendChild(btn);
+                });
+                section.appendChild(grid);
+                host.appendChild(section);
+            });
+            $('methodCount').textContent = TOTAL + ' 种';
+        }
+
+        function selectMethod(id) {
+            if (!METHODS[id]) return;
+            currentMethod = id;
+            var buttons = document.querySelectorAll('.method');
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].classList.toggle('active', buttons[i].dataset.method === id);
+            }
+            if (source.value.trim()) convert();
+        }
+
+        /* ---------- 结果渲染 ---------- */
+        function updateSourceMeta() {
+            var v = source.value;
+            srcMeta.textContent = v ? (v.length + ' 字符 · ' + countLines(v) + ' 行') : '';
+        }
+        function showEmpty(hint) {
+            lastText = '';
+            output.textContent = '';
+            resultBody.classList.remove('error');
+            resMeta.textContent = '';
+            resultNote.hidden = true;
+            emptyHint.hidden = false;
+            emptyHint.textContent = hint || '选择转换方式并输入内容，结果将显示在这里';
+        }
+        function showError(message) {
+            lastText = '';
+            output.textContent = message;
+            resultBody.classList.add('error');
+            emptyHint.hidden = true;
+            resMeta.textContent = '';
+            resultNote.hidden = true;
+        }
+        function renderResult(result) {
+            var text = result && typeof result === 'object' ? result.text : String(result);
+            var note = result && typeof result === 'object' ? result.note : '';
+            lastText = text || '';
+            output.textContent = lastText;
+            resultBody.classList.remove('error');
+            resultBody.scrollTop = 0;
+            emptyHint.hidden = true;
+            resMeta.textContent = lastText ? (lastText.length + ' 字符 · ' + countLines(lastText) + ' 行') : '空结果';
+            resultNote.textContent = note || '';
+            resultNote.hidden = !note;
+        }
+
+        /* ---------- 执行转换 ---------- */
+        async function convert() {
+            var raw = source.value;
+            if (!raw.trim()) {
+                showToast('请先输入需要转换的内容');
+                source.focus();
+                return;
+            }
+            var method = METHODS[currentMethod];
+            if (!method) return;
+            var token = ++runToken;
+            convertBtn.disabled = true;
+            convertBtn.textContent = '转换中…';
+            try {
+                var result = await method.run(raw);
+                if (token !== runToken) return;
+                renderResult(result);
+            } catch (err) {
+                if (token !== runToken) return;
+                showError((err && err.message) ? err.message : '转换失败');
+            } finally {
+                if (token === runToken) {
+                    convertBtn.disabled = false;
+                    convertBtn.textContent = '转换';
+                }
+            }
+        }
+
+        /* ---------- 事件 ---------- */
+        $('btnConvert').addEventListener('click', convert);
+        $('btnClear').addEventListener('click', function () {
+            runToken++;
+            source.value = '';
+            updateSourceMeta();
+            showEmpty();
+            source.focus();
+        });
+        $('btnSwap').addEventListener('click', function () {
+            if (!lastText) { showToast('还没有可用的结果'); return; }
+            source.value = lastText;
+            updateSourceMeta();
+            convert();
+        });
+        $('btnCopy').addEventListener('click', function () {
+            if (!lastText) { showToast('没有可复制的结果'); return; }
+            copyText(lastText, this);
+        });
+        source.addEventListener('input', updateSourceMeta);
+        source.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault();
+                convert();
+            }
+        });
+
+        renderMethods();
+        updateSourceMeta();
+        showEmpty();
+    })();
+    </script>
+    <script src="../assets/common.js"></script>
+</body>
+</html>

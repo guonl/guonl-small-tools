@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>对照默写本 - Code Compare</title>
+    <meta name="description" content="对照默写本 - Code Compare，纯前端本地运行的开发者小工具。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
     <style>
         /* ==================== 主题变量 ==================== */
         :root {
@@ -141,6 +143,21 @@
             gap: 8px;
         }
         .toolbar-title .icon { color: var(--accent); font-size: 16px; }
+        .toolbar-title .back-link {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-weight: 400;
+            padding: 3px 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .toolbar-title .back-link:hover {
+            color: var(--text);
+            background: var(--button-hover);
+            border-color: var(--text-dim);
+        }
         .toolbar-right { display: flex; align-items: center; gap: 8px; }
         .toolbar-center { display: flex; align-items: center; gap: 8px; }
 
@@ -539,6 +556,7 @@
     <!-- 顶部工具栏 -->
     <div class="toolbar">
         <div class="toolbar-title">
+            <a class="back-link" href="../index.html" title="返回工具列表">← 返回</a>
             <span class="icon">&lt;/&gt;</span>
             <span>对照默写本</span>
             <span class="theme-dot" id="themeDot"></span>

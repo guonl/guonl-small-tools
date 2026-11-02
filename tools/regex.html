@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>正则表达式测试 - 工具大全</title>
+    <meta name="description" content="正则表达式测试 - 工具大全，纯前端本地运行的开发者小工具。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
         }
@@ -173,10 +175,11 @@
             background: #dbeafe;
         }
     </style>
+    <link rel="stylesheet" href="../assets/common.css">
 </head>
 <body>
     <div class="header">
-        <a href="../home.html">← 返回</a>
+        <a href="../index.html">← 返回</a>
         <h1>正则表达式测试</h1>
     </div>
     <div class="container">
@@ -259,21 +262,12 @@
             }
 
             try {
-                const regex = new RegExp(pattern, flags);
-                const matches = text.match(regex);
-
-                if (!matches) {
-                    result.innerHTML = '<div class="error">未找到匹配</div>';
-                    return;
-                }
-
-                let html = '<div class="success">找到 ' + matches.length + ' 个匹配</div><div style="margin-top:15px;">';
-                let lastIndex = 0;
-                let matchIndex = 0;
-
-                // Reset regex for exec
+                new RegExp(pattern, flags);
                 const execRegex = new RegExp(pattern, flags.includes('g') ? flags : flags + 'g');
                 let match;
+                let lastIndex = 0;
+                let matchIndex = 0;
+                let html = '';
 
                 while ((match = execRegex.exec(text)) !== null) {
                     html += escapeHtml(text.slice(lastIndex, match.index));
@@ -281,9 +275,14 @@
                     lastIndex = execRegex.lastIndex;
                     if (match[0] === '') execRegex.lastIndex++;
                 }
-                html += escapeHtml(text.slice(lastIndex));
-                html += '</div>';
 
+                if (matchIndex === 0) {
+                    result.innerHTML = '<div class="error">未找到匹配</div>';
+                    return;
+                }
+
+                html = '<div class="success">找到 ' + matchIndex + ' 个匹配</div><div style="margin-top:15px;">'
+                    + html + escapeHtml(text.slice(lastIndex)) + '</div>';
                 result.innerHTML = html;
             } catch (e) {
                 result.innerHTML = '<div class="error">正则表达式错误: ' + e.message + '</div>';
@@ -306,5 +305,6 @@
             document.getElementById('pattern').value = preset;
         }
     </script>
+    <script src="../assets/common.js"></script>
 </body>
 </html>

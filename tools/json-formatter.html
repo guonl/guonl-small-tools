@@ -4,12 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JSON 格式化 - 工具大全</title>
+    <meta name="description" content="JSON 在线格式化、压缩、校验与树形浏览，支持缩进选择、键名排序、转义、搜索定位和错误行提示，纯前端本地运行。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
         .header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -21,220 +25,1224 @@
         }
         .header a { color: white; text-decoration: none; font-size: 1.2rem; }
         .header h1 { font-size: 1.3rem; font-weight: 500; }
-        .container {
-            max-width: 1100px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
+
+        .container { max-width: 1280px; margin: 26px auto; padding: 0 20px 26px; width: 100%; flex: 1; display: flex; min-height: 0; }
         .tool-box {
             background: white;
             border-radius: 16px;
-            padding: 30px;
+            padding: 24px;
             box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-        }
-        .btn-group {
+            width: 100%;
             display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            min-height: 0;
         }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
         .btn {
-            padding: 10px 22px;
-            border: none;
+            padding: 9px 18px;
+            border: 1px solid transparent;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.3s;
+            font-size: 0.88rem;
+            font-family: inherit;
+            background: #f3f4f6;
+            color: #374151;
+            transition: background .2s, transform .2s, opacity .2s;
         }
+        .btn:hover { background: #e5e7eb; }
+        .btn:active { transform: translateY(1px); }
         .btn-primary {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
         }
-        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
-        .btn-secondary {
-            background: #f3f4f6;
-            color: #333;
+        .btn-primary:hover { opacity: 0.92; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+
+        .options {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            padding: 10px 14px;
+            background: #f8f9fc;
+            border: 1px solid #eef1f6;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
+            color: #555;
         }
-        .btn-secondary:hover { background: #e5e7eb; }
+        .options label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+        .options input[type="checkbox"] { width: 15px; height: 15px; accent-color: #667eea; cursor: pointer; }
+        .options select {
+            padding: 4px 8px;
+            border: 1px solid #dfe4ec;
+            border-radius: 6px;
+            background: #fff;
+            font-family: inherit;
+            font-size: 0.85rem;
+            color: #333;
+            outline: none;
+            cursor: pointer;
+        }
+        .options select:focus { border-color: #667eea; }
+        .stat {
+            margin-left: auto;
+            color: #8a94a6;
+            font-size: 0.8rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat .warn { color: #b45309; }
+
         .editor-container {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            gap: 18px;
+            align-items: stretch;
+            flex: 1;
+            min-height: 0;
         }
-        .editor-box {
-            border: 2px solid #e8ecf1;
-            border-radius: 10px;
+        .panel {
+            border: 1px solid #e8ecf1;
+            border-radius: 12px;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            background: #fff;
         }
-        .editor-header {
+        .panel-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
             background: #f8f9fa;
-            padding: 10px 15px;
             border-bottom: 1px solid #e8ecf1;
-            font-weight: 500;
+            font-size: 0.85rem;
             color: #555;
-            font-size: 0.9rem;
+            font-weight: 500;
+            min-height: 44px;
         }
-        textarea {
+        .panel-head .spacer { flex: 1; }
+        .tabs { display: flex; background: #eef1f6; border-radius: 7px; padding: 2px; }
+        .tab {
+            border: 0;
+            background: transparent;
+            padding: 4px 12px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-family: inherit;
+            color: #5b6472;
+            cursor: pointer;
+        }
+        .tab.active { background: #fff; color: #4c51bf; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+        .mini-btn {
+            border: 0;
+            background: transparent;
+            color: #5b6472;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: inherit;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+        .mini-btn:hover { background: #e9edf3; color: #333; }
+
+        .panel-body { position: relative; flex: 1; min-height: 380px; display: flex; flex-direction: column; }
+        .code-area { display: flex; flex: 1; min-height: 0; background: #fff; }
+        .gutter {
+            flex: 0 0 auto;
+            padding: 12px 8px 12px 12px;
+            text-align: right;
+            color: #b6bfcc;
+            background: #fafbfc;
+            border-right: 1px solid #eef1f6;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            overflow: hidden;
+            user-select: none;
+        }
+        .gutter pre { margin: 0; font: inherit; }
+        .code-scroll { flex: 1; min-width: 0; overflow: auto; }
+        textarea#input {
+            display: block;
             width: 100%;
-            height: 400px;
-            padding: 15px;
-            border: none;
-            font-size: 0.9rem;
-            resize: vertical;
+            height: 100%;
+            padding: 12px 14px;
+            border: 0;
+            outline: 0;
+            resize: none;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: #24292f;
+            background: #fff;
+            white-space: pre;
+            tab-size: 2;
+        }
+        .output-pre {
+            margin: 0;
+            padding: 12px 14px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            white-space: pre;
+            color: #24292f;
+        }
+        /* 语法高亮 */
+        .json-key { color: #0451a5; }
+        .json-string { color: #a31515; }
+        .json-number { color: #098658; }
+        .json-boolean { color: #0000ff; }
+        .json-null { color: #0000ff; }
+        .json-punc { color: #57606a; }
+
+        /* 树形视图 */
+        .tree-view { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+        .tree-view[hidden] { display: none; }
+        .code-area[hidden] { display: none; }
+        .tree-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-bottom: 1px solid #eef1f6;
+            background: #fafbfc;
+            flex-wrap: wrap;
+        }
+        .tree-search {
+            flex: 1;
+            min-width: 120px;
+            padding: 5px 10px;
+            border: 1px solid #dfe4ec;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-family: inherit;
             outline: none;
-            font-family: 'Consolas', 'Monaco', monospace;
-            line-height: 1.6;
         }
-        .output-box {
-            width: 100%;
-            height: 400px;
-            padding: 15px;
+        .tree-search:focus { border-color: #667eea; }
+        .search-meta { font-size: 0.78rem; color: #8a94a6; white-space: nowrap; }
+        .tree {
+            flex: 1;
+            min-height: 0;
             overflow: auto;
+            padding: 8px 0;
             font-family: 'Consolas', 'Monaco', monospace;
-            font-size: 0.9rem;
+            font-size: 0.83rem;
+            line-height: 1.75;
+            color: #24292f;
+        }
+        .tree-empty { padding: 40px 20px; text-align: center; color: #9aa4b2; font-family: inherit; font-size: 0.88rem; }
+        .node { user-select: text; }
+        .row { white-space: nowrap; padding-right: 12px; display: flex; align-items: center; }
+        .row:hover { background: #f3f6fc; }
+        .row.hit { background: #fff7d6; box-shadow: inset 2px 0 0 #f0b400; }
+        .row .tri {
+            flex: 0 0 16px;
+            width: 16px;
+            text-align: center;
+            color: #98a2b3;
+            font-size: 0.7rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .row .tri.leaf { cursor: default; }
+        .row .k { color: #0451a5; cursor: pointer; }
+        .row .idx { color: #8a94a6; cursor: pointer; }
+        .row .punc { color: #57606a; }
+        .row .sum { color: #8a94a6; }
+        .row .count { color: #b0b8c4; font-size: 0.76rem; margin-left: 6px; }
+        .row .v-string { color: #a31515; cursor: pointer; }
+        .row .v-number { color: #098658; cursor: pointer; }
+        .row .v-boolean, .row .v-null { color: #0000ff; cursor: pointer; }
+        .row .truncated { border-bottom: 1px dashed currentColor; }
+        .row .copy-path {
+            border: 0;
+            background: transparent;
+            color: #98a2b3;
+            font-size: 0.75rem;
+            cursor: pointer;
+            padding: 0 4px;
+            margin-left: 8px;
+            border-radius: 4px;
+            visibility: hidden;
+            font-family: inherit;
+        }
+        .row:hover .copy-path { visibility: visible; }
+        .row .copy-path:hover { background: #e2e8f5; color: #4c51bf; }
+        @media (hover: none) {
+            .row .copy-path { visibility: visible; color: #b6c0cf; }
+        }
+
+        /* 错误提示 */
+        .error-bar {
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            max-height: 55%;
+            overflow: auto;
+            padding: 10px 14px;
+            background: #fff5f5;
+            border-top: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 0.82rem;
             line-height: 1.6;
-            background: #fafafa;
+            display: none;
+            box-shadow: 0 -4px 12px rgba(0,0,0,.04);
         }
-        .json-key { color: #d73a49; }
-        .json-string { color: #032f62; }
-        .json-number { color: #005cc5; }
-        .json-boolean { color: #005cc5; }
-        .json-null { color: #6f42c1; }
-        .error {
-            color: #dc2626;
-            padding: 15px;
-            background: #fee2e2;
+        .error-bar.show { display: block; }
+        .error-bar.ok { background: #f0fdf4; border-top-color: #bbf7d0; color: #15803d; }
+        .error-bar .err-title { font-weight: 600; margin-bottom: 6px; }
+        .error-bar .err-pos { color: #7f1d1d; font-weight: 500; }
+        .error-bar pre {
+            margin-top: 6px;
+            padding: 8px 10px;
+            background: rgba(255,255,255,.75);
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.78rem;
+            white-space: pre;
+            overflow-x: auto;
+            color: #7f1d1d;
         }
-        @media (max-width: 768px) {
-            .editor-container { grid-template-columns: 1fr; }
+        .error-bar .caret { color: #dc2626; }
+
+        @media (max-width: 900px) {
+            .container { display: block; }
+            .editor-container { grid-template-columns: 1fr; flex: none; }
+            .panel-body { flex: none; height: 360px; min-height: 0; }
+            .stat { margin-left: 0; width: 100%; }
         }
     </style>
+    <link rel="stylesheet" href="../assets/common.css">
 </head>
 <body>
     <div class="header">
-        <a href="../home.html">← 返回</a>
+        <a href="../index.html">← 返回</a>
         <h1>JSON 格式化</h1>
     </div>
     <div class="container">
         <div class="tool-box">
-            <div class="btn-group">
-                <button class="btn btn-primary" onclick="formatJSON()">格式化</button>
-                <button class="btn btn-secondary" onclick="compressJSON()">压缩</button>
-                <button class="btn btn-secondary" onclick="validateJSON()">校验</button>
-                <button class="btn btn-secondary" onclick="clearAll()">清空</button>
-                <button class="btn btn-secondary" onclick="copyOutput()">复制结果</button>
-                <button class="btn btn-secondary" onclick="loadExample()">示例</button>
+            <div class="toolbar">
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="btnFormat">格式化</button>
+                    <button class="btn" id="btnCompress">压缩</button>
+                    <button class="btn" id="btnValidate">校验</button>
+                    <button class="btn" id="btnSort">键名排序</button>
+                    <button class="btn" id="btnEscape">转义</button>
+                    <button class="btn" id="btnUnescape">去转义</button>
+                </div>
+                <div class="btn-group">
+                    <button class="btn" id="btnExample">示例</button>
+                    <button class="btn" id="btnUpload">上传文件</button>
+                    <button class="btn" id="btnClear">清空</button>
+                    <input type="file" id="fileInput" accept=".json,.txt,application/json,text/plain" hidden>
+                </div>
+            </div>
+
+            <div class="options">
+                <label for="indent">缩进
+                    <select id="indent">
+                        <option value="2">2 空格</option>
+                        <option value="4">4 空格</option>
+                        <option value="tab">Tab</option>
+                    </select>
+                </label>
+                <label for="escapeUnicode">
+                    <input type="checkbox" id="escapeUnicode"> 转义非 ASCII 字符
+                </label>
+                <span class="stat" id="stat"></span>
             </div>
 
             <div class="editor-container">
-                <div class="editor-box">
-                    <div class="editor-header">输入 JSON</div>
-                    <textarea id="input" placeholder="请输入 JSON 数据..."></textarea>
-                </div>
-                <div class="editor-box">
-                    <div class="editor-header">输出结果</div>
-                    <div class="output-box" id="output">
-                        <div style="color:#999; text-align:center; padding-top:150px;">结果将显示在这里</div>
+                <section class="panel">
+                    <div class="panel-head">
+                        <span>输入 JSON</span>
+                        <span class="spacer"></span>
+                        <span id="inputMeta"></span>
                     </div>
-                </div>
+                    <div class="panel-body">
+                        <div class="code-area">
+                            <div class="gutter"><pre id="inputGutter">1</pre></div>
+                            <div class="code-scroll">
+                                <textarea id="input" wrap="off" spellcheck="false" placeholder="粘贴 JSON 或拖入文件，Ctrl/⌘ + Enter 格式化"></textarea>
+                            </div>
+                        </div>
+                        <div class="error-bar" id="errorBar"></div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-head">
+                        <div class="tabs" role="tablist">
+                            <button class="tab active" id="tabTree" role="tab">树形</button>
+                            <button class="tab" id="tabText" role="tab">文本</button>
+                        </div>
+                        <span class="spacer"></span>
+                        <button class="mini-btn" id="btnUseAsInput" title="把输出结果放入左侧输入框">用作输入</button>
+                        <button class="mini-btn" id="btnCopy">复制</button>
+                        <button class="mini-btn" id="btnDownload">下载</button>
+                    </div>
+                    <div class="panel-body">
+                        <div class="code-area" id="textView" hidden>
+                            <div class="gutter"><pre id="outputGutter"></pre></div>
+                            <div class="code-scroll" id="outputScroll">
+                                <pre class="output-pre" id="outputPre"></pre>
+                            </div>
+                        </div>
+                        <div class="tree-view" id="treeView">
+                            <div class="tree-tools">
+                                <input type="text" class="tree-search" id="treeSearch" placeholder="搜索结果键名或值（回车跳转下一个）">
+                                <span class="search-meta" id="searchMeta"></span>
+                                <button class="mini-btn" id="btnExpandAll">展开全部</button>
+                                <button class="mini-btn" id="btnCollapseAll">收起全部</button>
+                            </div>
+                            <div class="tree" id="tree"></div>
+                        </div>
+                    </div>
+                </section>
             </div>
         </div>
     </div>
 
     <script>
+    (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var input = $('input');
+        var inputGutter = $('inputGutter');
+        var outputGutter = $('outputGutter');
+        var outputPre = $('outputPre');
+        var outputScroll = $('outputScroll');
+        var outputTree = $('tree');
+        var errorBar = $('errorBar');
+        var statEl = $('stat');
+        var inputMeta = $('inputMeta');
+        var searchInput = $('treeSearch');
+        var searchMeta = $('searchMeta');
+
+        var state = {
+            text: '',
+            value: undefined,
+            hasValue: false,
+            nodeCount: 0,
+            depth: 0,
+            view: 'tree',
+            lastMode: '',
+            rootRec: null,
+            hits: [],
+            hitIndex: 0
+        };
+        var MAX_SEARCH_NODES = 20000;
+        var MAX_AUTO_EXPAND_NODES = 3000;
+        var STRING_DISPLAY_LIMIT = 200;
+        var TREE_INDENT = 14;
+
+        /* ---------- 语法高亮 ---------- */
+        function escapeHtml(s) {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
         function syntaxHighlight(json) {
             if (!json) return '';
-            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            return json.replace(/("(?:[^"\\]|\\.)*")(\s*:\s*)?/g, function(match, str, colon) {
-                if (colon) return '<span class="json-key">' + str + '</span>' + colon;
-                return '<span class="json-string">' + str + '</span>';
-            }).replace(/\b(true|false)\b/g, '<span class="json-boolean">$1</span>')
-              .replace(/\b(null)\b/g, '<span class="json-null">$1</span>')
-              .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="json-number">$1</span>');
+            var escaped = escapeHtml(json);
+            return escaped.replace(
+                /("(?:[^"\\]|\\.)*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b/g,
+                function (match, str, colon, number, keyword) {
+                    if (str) {
+                        return colon
+                            ? '<span class="json-key">' + str + '</span><span class="json-punc">' + colon + '</span>'
+                            : '<span class="json-string">' + str + '</span>';
+                    }
+                    if (number) return '<span class="json-number">' + number + '</span>';
+                    var cls = keyword === 'null' ? 'json-null' : 'json-boolean';
+                    return '<span class="' + cls + '">' + keyword + '</span>';
+                }
+            );
         }
 
-        function formatJSON() {
-            const input = document.getElementById('input').value;
-            const output = document.getElementById('output');
+        /* ---------- 行号 ---------- */
+        function lineCount(text) {
+            if (!text) return 1;
+            var n = 1;
+            for (var i = 0; i < text.length; i++) {
+                if (text.charCodeAt(i) === 10) n++;
+            }
+            return n;
+        }
+        function renderGutter(el, count) {
+            var out = [];
+            for (var i = 1; i <= count; i++) out.push(i);
+            el.textContent = out.join('\n');
+        }
+        function updateInputGutter() {
+            renderGutter(inputGutter, lineCount(input.value));
+        }
+        input.addEventListener('scroll', function () {
+            inputGutter.scrollTop = input.scrollTop;
+        });
+        outputScroll.addEventListener('scroll', function () {
+            outputGutter.scrollTop = outputScroll.scrollTop;
+            outputGutter.scrollLeft = outputScroll.scrollLeft;
+        });
 
-            if (!input.trim()) {
-                output.innerHTML = '<div style="color:#999; text-align:center; padding-top:150px;">请输入 JSON 数据</div>';
+        /* ---------- 错误定位 ---------- */
+        var ERROR_HINTS = [
+            [/Unexpected end of JSON input/i, 'JSON 意外结束，可能缺少右括号、引号或值'],
+            [/Unterminated string/i, '字符串没有闭合，缺少结束引号'],
+            [/Bad control character/i, '字符串中包含未转义的控制字符（如换行、制表符）'],
+            [/Expected ',' or '}'/i, '此处缺少逗号或右花括号'],
+            [/Expected ',' or ']'/i, '此处缺少逗号或右方括号'],
+            [/Expected property name or '}'/i, '此处应为用双引号包裹的属性名，或右花括号'],
+            [/Expected double-quoted property name/i, '属性名必须使用双引号'],
+            [/Expected ':'/i, '属性名后缺少冒号'],
+            [/Unexpected token/i, '出现意外的字符'],
+            [/is not valid JSON/i, '内容不是有效的 JSON']
+        ];
+        function friendlyError(msg) {
+            for (var i = 0; i < ERROR_HINTS.length; i++) {
+                if (ERROR_HINTS[i][0].test(msg)) return ERROR_HINTS[i][1];
+            }
+            return 'JSON 语法错误';
+        }
+        function errorPosition(err, text) {
+            var msg = String(err.message || '');
+            var m = /position (\d+)/.exec(msg);
+            if (m) return Math.min(Number(m[1]), text.length);
+            m = /line (\d+) column (\d+)/.exec(msg);
+            if (m) {
+                var line = Number(m[1]);
+                var col = Number(m[2]);
+                var idx = 0;
+                for (var i = 0; i < line - 1; i++) {
+                    var nl = text.indexOf('\n', idx);
+                    if (nl < 0) return text.length;
+                    idx = nl + 1;
+                }
+                return Math.min(idx + col - 1, text.length);
+            }
+            return -1;
+        }
+        function lineColAt(text, pos) {
+            var line = 1, col = 1;
+            for (var i = 0; i < pos && i < text.length; i++) {
+                if (text.charAt(i) === '\n') { line++; col = 1; }
+                else col++;
+            }
+            return { line: line, col: col };
+        }
+        function snippetAt(text, pos) {
+            var start = text.lastIndexOf('\n', pos - 1) + 1;
+            var end = text.indexOf('\n', pos);
+            if (end < 0) end = text.length;
+            var lineText = text.slice(start, end);
+            var col = pos - start;
+            if (lineText.length > 120) {
+                var from = Math.max(0, col - 60);
+                lineText = (from > 0 ? '…' : '') + lineText.slice(from, from + 120);
+                col = col - from + (from > 0 ? 1 : 0);
+            }
+            return lineText + '\n' + new Array(Math.max(col, 0) + 1).join(' ') + '^';
+        }
+        function refineMessage(text, pos) {
+            if (pos > 0) {
+                var i = pos - 1;
+                while (i >= 0 && /\s/.test(text.charAt(i))) i--;
+                if (text.charAt(i) === ',') return '多余的逗号：JSON 不允许对象或数组末尾出现逗号';
+                if (text.charAt(i) === '\'') return 'JSON 的字符串和属性名必须使用双引号，不能用单引号';
+            }
+            if (pos >= 0 && pos < text.length && text.charAt(pos) === '\'') {
+                return 'JSON 的字符串和属性名必须使用双引号，不能用单引号';
+            }
+            return null;
+        }
+        function showError(err, text) {
+            var pos = errorPosition(err, text);
+            var message = (pos >= 0 && refineMessage(text, pos)) || friendlyError(err.message);
+            var html = '<div class="err-title">无法解析：' + escapeHtml(message) + '</div>';
+            if (pos >= 0) {
+                var lc = lineColAt(text, pos);
+                html += '<div class="err-pos">第 ' + lc.line + ' 行，第 ' + lc.col + ' 列</div>';
+                html += '<pre>' + escapeHtml(snippetAt(text, pos)) + '</pre>';
+                input.focus();
+                try { input.setSelectionRange(pos, Math.min(pos + 1, text.length)); } catch (e) {}
+            } else {
+                html += '<div class="err-pos">' + escapeHtml(String(err.message)) + '</div>';
+            }
+            errorBar.className = 'error-bar show';
+            errorBar.innerHTML = html;
+        }
+        function showOk(msg) {
+            errorBar.className = 'error-bar show ok';
+            errorBar.innerHTML = '<div class="err-title">✓ ' + escapeHtml(msg) + '</div>';
+            setTimeout(function () {
+                if (errorBar.classList.contains('ok')) errorBar.className = 'error-bar';
+            }, 2500);
+        }
+        function hideError() {
+            errorBar.className = 'error-bar';
+            errorBar.innerHTML = '';
+        }
+
+        /* ---------- 解析与转换 ---------- */
+        function parseText(text) {
+            try {
+                return { ok: true, value: JSON.parse(text) };
+            } catch (err) {
+                return { ok: false, err: err };
+            }
+        }
+        function sortKeys(v) {
+            if (Array.isArray(v)) return v.map(sortKeys);
+            if (v && typeof v === 'object') {
+                var out = {};
+                Object.keys(v).sort().forEach(function (k) { out[k] = sortKeys(v[k]); });
+                return out;
+            }
+            return v;
+        }
+        function indentValue() {
+            var v = $('indent').value;
+            return v === 'tab' ? '\t' : Number(v);
+        }
+        function escapeUnicodeText(text) {
+            return text.replace(/[\u0080-\uFFFF]/g, function (c) {
+                return '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0');
+            });
+        }
+        function finalizeText(text) {
+            return $('escapeUnicode').checked ? escapeUnicodeText(text) : text;
+        }
+        function hasBigIntLiteral(raw) {
+            var stripped = raw.replace(/"(?:[^"\\]|\\.)*"/g, '""');
+            return /-?\d{16,}/.test(stripped);
+        }
+
+        /* ---------- 统计 ---------- */
+        function measure(v) {
+            var count = 0, depth = 0;
+            (function walk(x, d) {
+                count++;
+                if (d > depth) depth = d;
+                if (Array.isArray(x)) {
+                    for (var i = 0; i < x.length; i++) walk(x[i], d + 1);
+                } else if (x && typeof x === 'object') {
+                    var keys = Object.keys(x);
+                    for (var j = 0; j < keys.length; j++) walk(x[keys[j]], d + 1);
+                }
+            })(v, 1);
+            return { count: count, depth: depth };
+        }
+        function byteSize(text) {
+            if (window.TextEncoder) return new TextEncoder().encode(text).length;
+            return unescape(encodeURIComponent(text)).length;
+        }
+        function formatBytes(n) {
+            if (n < 1024) return n + ' B';
+            if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+            return (n / 1024 / 1024).toFixed(2) + ' MB';
+        }
+        function updateStats(raw) {
+            var parts = [];
+            if (state.hasValue) {
+                parts.push('节点 ' + state.nodeCount);
+                parts.push('层级 ' + state.depth);
+            }
+            if (state.text) {
+                parts.push('行数 ' + lineCount(state.text));
+                parts.push(formatBytes(byteSize(state.text)));
+            }
+            var html = escapeHtml(parts.join(' · '));
+            if (state.hasValue && raw && hasBigIntLiteral(raw)) {
+                html += ' <span class="warn" title="JavaScript 数字精度约 16 位，超出部分可能已丢失">· 含超大整数，可能存在精度丢失</span>';
+            }
+            statEl.innerHTML = html;
+        }
+
+        /* ---------- 输出渲染 ---------- */
+        function showPlaceholder(text) {
+            outputTree.innerHTML = '<div class="tree-empty">' + escapeHtml(text) + '</div>';
+        }
+        function setView(view) {
+            state.view = view;
+            $('tabTree').classList.toggle('active', view === 'tree');
+            $('tabText').classList.toggle('active', view === 'text');
+            $('tabTree').setAttribute('aria-selected', view === 'tree' ? 'true' : 'false');
+            $('tabText').setAttribute('aria-selected', view === 'text' ? 'true' : 'false');
+            $('treeView').hidden = view !== 'tree';
+            $('textView').hidden = view !== 'text';
+        }
+        function renderText(text) {
+            if (text && text.length > 2000000) {
+                outputPre.textContent = text;
+            } else {
+                outputPre.innerHTML = text ? syntaxHighlight(text) : '';
+            }
+            renderGutter(outputGutter, text ? lineCount(text) : 0);
+            outputScroll.scrollTop = 0;
+            outputScroll.scrollLeft = 0;
+            outputGutter.scrollTop = 0;
+        }
+        function commitResult(text, value, hasValue, raw) {
+            state.text = text;
+            state.value = value;
+            state.hasValue = hasValue;
+            if (hasValue) {
+                var m = measure(value);
+                state.nodeCount = m.count;
+                state.depth = m.depth;
+            } else {
+                state.nodeCount = 0;
+                state.depth = 0;
+            }
+            renderText(text);
+            if (hasValue) buildTree(value);
+            else {
+                outputTree.innerHTML = '<div class="tree-empty">当前结果仅为文本，无树形结构</div>';
+                state.rootRec = null;
+            }
+            updateStats(raw);
+            updateInputMeta();
+        }
+        function updateInputMeta() {
+            var raw = input.value;
+            inputMeta.textContent = raw ? (lineCount(raw) + ' 行 · ' + formatBytes(byteSize(raw))) : '';
+        }
+
+        /* ---------- 树形渲染 ---------- */
+        function typeOf(v) {
+            if (v === null) return 'null';
+            if (Array.isArray(v)) return 'array';
+            return typeof v;
+        }
+        function isContainer(type) {
+            return type === 'object' || type === 'array';
+        }
+        function childPath(parent, key, parentType) {
+            if (parentType === 'array') return parent + '[' + key + ']';
+            return /^[A-Za-z_$][\w$]*$/.test(key) ? parent + '.' + key : parent + '[' + JSON.stringify(key) + ']';
+        }
+        function entryCountOf(v) {
+            return Array.isArray(v) ? v.length : Object.keys(v).length;
+        }
+        function makeSpan(cls, text) {
+            var s = document.createElement('span');
+            s.className = cls;
+            if (text !== undefined) s.textContent = text;
+            return s;
+        }
+        function copyTextWithToast(text, message, btn) {
+            copyText(text, btn, message || '已复制');
+        }
+
+        function makeNode(opts) {
+            var value = opts.value;
+            var type = typeOf(value);
+            var container = isContainer(type);
+            var empty = container && entryCountOf(value) === 0;
+
+            var nodeEl = document.createElement('div');
+            nodeEl.className = 'node';
+
+            var row = document.createElement('div');
+            row.className = 'row';
+            row.style.paddingLeft = (8 + opts.depth * TREE_INDENT) + 'px';
+
+            var tri = makeSpan('tri' + (container && !empty ? '' : ' leaf'));
+            if (container && !empty) tri.textContent = '▶';
+            row.appendChild(tri);
+
+            if (!opts.isRoot) {
+                var isArrayItem = opts.parentType === 'array';
+                var keyEl = makeSpan(isArrayItem ? 'idx' : 'k');
+                keyEl.textContent = isArrayItem ? String(opts.key) : JSON.stringify(String(opts.key));
+                keyEl.title = '点击复制路径';
+                keyEl.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (container && !empty) toggleNode(rec);
+                    else copyTextWithToast(opts.path, '已复制路径');
+                });
+                row.appendChild(keyEl);
+                row.appendChild(makeSpan('punc', ':'));
+                row.appendChild(document.createTextNode(' '));
+            }
+
+            var summarySpan = null;
+            var countSpan = null;
+            if (container) {
+                row.appendChild(makeSpan('punc', type === 'array' ? '[' : '{'));
+                if (empty) {
+                    row.appendChild(makeSpan('punc', type === 'array' ? ']' : '}'));
+                    row.appendChild(makeSpan('count', '空'));
+                } else {
+                    summarySpan = makeSpan('sum', (type === 'array' ? '…]' : '…}'));
+                    row.appendChild(summarySpan);
+                    countSpan = makeSpan('count', entryCountOf(value) + (type === 'array' ? ' 个元素' : ' 个字段'));
+                    row.appendChild(countSpan);
+                }
+            } else {
+                var vs = makeSpan('v-' + type);
+                var display, truncated = false;
+                if (type === 'string') {
+                    truncated = value.length > STRING_DISPLAY_LIMIT;
+                    var slice = truncated ? value.slice(0, STRING_DISPLAY_LIMIT) : value;
+                    var q = JSON.stringify(slice);
+                    display = truncated ? q.slice(0, -1) + '…"' : q;
+                    if (truncated) {
+                        vs.className += ' truncated';
+                        if (value.length <= 2000) vs.title = value;
+                    }
+                } else {
+                    display = String(value);
+                }
+                vs.textContent = display;
+                vs.title = '点击复制值';
+                vs.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    copyTextWithToast(type === 'string' ? value : String(value), '已复制值');
+                });
+                row.appendChild(vs);
+            }
+
+            if (!opts.isLast) row.appendChild(makeSpan('punc', ','));
+
+            var copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'copy-path';
+            copyBtn.textContent = '复制路径';
+            copyBtn.title = opts.path;
+            copyBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                copyTextWithToast(opts.path, '已复制路径');
+            });
+            row.appendChild(copyBtn);
+
+            var childrenEl = document.createElement('div');
+            childrenEl.className = 'children';
+            childrenEl.hidden = true;
+
+            nodeEl.appendChild(row);
+            nodeEl.appendChild(childrenEl);
+
+            var rec = {
+                el: nodeEl,
+                row: row,
+                tri: tri,
+                summary: summarySpan,
+                count: countSpan,
+                childrenEl: childrenEl,
+                value: value,
+                type: type,
+                path: opts.path,
+                depth: opts.depth,
+                isLast: opts.isLast,
+                empty: empty,
+                built: false,
+                expanded: false,
+                children: []
+            };
+
+            if (container && !empty) {
+                row.addEventListener('click', function (e) {
+                    if (e.target.classList.contains('copy-path')) return;
+                    if (e.target.classList.contains('k') || e.target.classList.contains('idx')) return;
+                    toggleNode(rec);
+                });
+            }
+
+            return rec;
+        }
+
+        function buildChildren(rec) {
+            if (rec.built) return;
+            rec.built = true;
+            var entries = [];
+            var i;
+            if (rec.type === 'array') {
+                for (i = 0; i < rec.value.length; i++) entries.push([i, rec.value[i]]);
+            } else {
+                var keys = Object.keys(rec.value);
+                for (i = 0; i < keys.length; i++) entries.push([keys[i], rec.value[keys[i]]]);
+            }
+            for (i = 0; i < entries.length; i++) {
+                var child = makeNode({
+                    key: entries[i][0],
+                    value: entries[i][1],
+                    path: childPath(rec.path, entries[i][0], rec.type),
+                    depth: rec.depth + 1,
+                    isLast: i === entries.length - 1,
+                    parentType: rec.type,
+                    isRoot: false
+                });
+                rec.children.push(child);
+                rec.childrenEl.appendChild(child.el);
+            }
+            var closing = document.createElement('div');
+            closing.className = 'row closing';
+            closing.style.paddingLeft = (8 + rec.depth * TREE_INDENT + 16) + 'px';
+            closing.appendChild(makeSpan('punc', rec.type === 'array' ? ']' : '}'));
+            if (!rec.isLast) closing.appendChild(makeSpan('punc', ','));
+            rec.childrenEl.appendChild(closing);
+        }
+
+        function setExpanded(rec, expanded) {
+            if (!isContainer(rec.type) || rec.empty) return;
+            if (isContainer(rec.type)) buildChildren(rec);
+            rec.expanded = expanded;
+            rec.childrenEl.hidden = !expanded;
+            rec.tri.textContent = expanded ? '▼' : '▶';
+            if (rec.summary) rec.summary.style.display = expanded ? 'none' : '';
+            if (rec.count) rec.count.style.display = expanded ? 'none' : '';
+        }
+        function toggleNode(rec) {
+            setExpanded(rec, !rec.expanded);
+        }
+        function expandAllIn(rec) {
+            if (!isContainer(rec.type) || rec.empty) return;
+            setExpanded(rec, true);
+            rec.children.forEach(expandAllIn);
+        }
+        function collapseAllIn(rec) {
+            rec.children.forEach(collapseAllIn);
+            if (isContainer(rec.type) && !rec.empty) setExpanded(rec, false);
+        }
+        function countContainers(rec) {
+            var n = isContainer(rec.type) ? 1 : 0;
+            rec.children.forEach(function (c) { n += countContainers(c); });
+            return n;
+        }
+
+        function buildTree(value) {
+            outputTree.innerHTML = '';
+            state.hits = [];
+            state.hitIndex = 0;
+            searchInput.value = '';
+            searchMeta.textContent = '';
+            var root = makeNode({
+                key: null,
+                value: value,
+                path: '$',
+                depth: 0,
+                isLast: true,
+                isRoot: true
+            });
+            state.rootRec = root;
+            outputTree.appendChild(root.el);
+            var expandDepth = state.nodeCount <= MAX_AUTO_EXPAND_NODES ? 1 : -1;
+            (function auto(rec, left) {
+                if (!isContainer(rec.type) || rec.empty || left < 0) return;
+                setExpanded(rec, true);
+                rec.children.forEach(function (c) { auto(c, left - 1); });
+            })(root, expandDepth);
+            outputTree.scrollTop = 0;
+        }
+
+        /* ---------- 树搜索 ---------- */
+        function clearHits() {
+            state.hits.forEach(function (r) { r.classList.remove('hit'); });
+            state.hits = [];
+            state.hitIndex = 0;
+        }
+        function runSearch() {
+            clearHits();
+            var q = searchInput.value.trim().toLowerCase();
+            if (!q) { searchMeta.textContent = ''; return; }
+            if (state.rootRec && state.nodeCount <= MAX_SEARCH_NODES) {
+                expandAllIn(state.rootRec);
+            }
+            if (state.nodeCount > MAX_SEARCH_NODES) {
+                searchMeta.textContent = '数据过大，仅搜索已展开部分';
+            }
+            var rows = outputTree.querySelectorAll('.row');
+            for (var i = 0; i < rows.length; i++) {
+                if (rows[i].textContent.toLowerCase().indexOf(q) !== -1) {
+                    rows[i].classList.add('hit');
+                    state.hits.push(rows[i]);
+                }
+            }
+            if (state.nodeCount <= MAX_SEARCH_NODES) {
+                searchMeta.textContent = state.hits.length ? '找到 ' + state.hits.length + ' 处' : '无匹配';
+            } else if (state.hits.length) {
+                searchMeta.textContent = '已展开部分找到 ' + state.hits.length + ' 处';
+            }
+            jumpToHit(0);
+        }
+        function jumpToHit(index) {
+            if (!state.hits.length) return;
+            state.hitIndex = (index + state.hits.length) % state.hits.length;
+            var el = state.hits[state.hitIndex];
+            var top = el.getBoundingClientRect().top - outputTree.getBoundingClientRect().top + outputTree.scrollTop;
+            outputTree.scrollTop = Math.max(0, top - 60);
+            searchMeta.textContent = (state.nodeCount > MAX_SEARCH_NODES ? '已展开部分 ' : '找到 ') +
+                state.hits.length + ' 处 · 第 ' + (state.hitIndex + 1) + ' 处';
+        }
+
+        /* ---------- 操作 ---------- */
+        function runFormat(mode) {
+            var raw = input.value;
+            if (!raw.trim()) {
+                showToast('请先输入 JSON');
                 return;
             }
-
-            try {
-                const obj = JSON.parse(input);
-                const formatted = JSON.stringify(obj, null, 2);
-                output.innerHTML = '<pre>' + syntaxHighlight(formatted) + '</pre>';
-            } catch (e) {
-                output.innerHTML = '<div class="error">JSON 格式错误: ' + e.message + '</div>';
-            }
-        }
-
-        function compressJSON() {
-            const input = document.getElementById('input').value;
-            const output = document.getElementById('output');
-
-            if (!input.trim()) return;
-
-            try {
-                const obj = JSON.parse(input);
-                const compressed = JSON.stringify(obj);
-                output.innerHTML = '<pre>' + syntaxHighlight(compressed) + '</pre>';
-            } catch (e) {
-                output.innerHTML = '<div class="error">JSON 格式错误: ' + e.message + '</div>';
-            }
-        }
-
-        function validateJSON() {
-            const input = document.getElementById('input').value;
-            const output = document.getElementById('output');
-
-            if (!input.trim()) {
-                output.innerHTML = '<div style="color:#999; text-align:center; padding-top:150px;">请输入 JSON 数据</div>';
+            state.lastMode = mode;
+            if (mode === 'escape' || mode === 'unescape') {
+                handleEscape(mode, raw);
                 return;
             }
-
-            try {
-                JSON.parse(input);
-                output.innerHTML = '<div style="color:#16a34a; padding:20px; text-align:center;">✓ JSON 格式正确</div>';
-            } catch (e) {
-                output.innerHTML = '<div class="error">JSON 格式错误: ' + e.message + '</div>';
+            var res = parseText(raw);
+            if (!res.ok) {
+                showError(res.err, raw);
+                state.hasValue = false;
+                state.text = '';
+                state.value = undefined;
+                renderText('');
+                state.rootRec = null;
+                outputTree.innerHTML = '<div class="tree-empty">解析失败，请根据提示修正后重试</div>';
+                updateStats(raw);
+                return;
             }
+            hideError();
+            var value = (mode === 'sort') ? sortKeys(res.value) : res.value;
+            var text;
+            if (mode === 'compress') text = JSON.stringify(value);
+            else text = JSON.stringify(value, null, indentValue());
+            text = finalizeText(text);
+            commitResult(text, value, true, raw);
+            if (mode === 'validate') showOk('JSON 格式正确');
+        }
+
+        function handleEscape(mode, raw) {
+            hideError();
+            if (mode === 'escape') {
+                var escaped = finalizeText(JSON.stringify(raw));
+                commitResult(escaped, undefined, false, raw);
+                showOk('已转义为 JSON 字符串，可直接复制');
+                return;
+            }
+            var decoded = unescapeText(raw);
+            if (decoded === null) {
+                errorBar.className = 'error-bar show';
+                errorBar.innerHTML = '<div class="err-title">无法去转义：存在无法识别的转义序列（例如 \\u 后不是 4 位十六进制）</div>';
+                return;
+            }
+            var text = finalizeText(decoded);
+            var parsed = parseText(decoded);
+            if (parsed.ok) {
+                commitResult(text, parsed.value, true, decoded);
+            } else {
+                commitResult(text, undefined, false, decoded);
+            }
+            showOk('已去除转义');
+        }
+
+        function unescapeText(raw) {
+            var t = raw.trim();
+            if (t.charAt(0) === '"' && t.charAt(t.length - 1) === '"') {
+                var res = parseText(t);
+                if (res.ok && typeof res.value === 'string') return res.value;
+            }
+            var bad = false;
+            var out = t.replace(/\\(u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|["'\\\/bfnrt])/g, function (m, e) {
+                var c = e.charAt(0);
+                if (c === 'u') return String.fromCharCode(parseInt(e.slice(1), 16));
+                if (c === 'x') return String.fromCharCode(parseInt(e.slice(1), 16));
+                if (c === 'n') return '\n';
+                if (c === 'r') return '\r';
+                if (c === 't') return '\t';
+                if (c === 'b') return '\b';
+                if (c === 'f') return '\f';
+                return e;
+            });
+            if (/\\u(?![0-9a-fA-F]{4})/.test(t)) bad = true;
+            return bad ? null : out;
         }
 
         function clearAll() {
-            document.getElementById('input').value = '';
-            document.getElementById('output').innerHTML = '<div style="color:#999; text-align:center; padding-top:150px;">结果将显示在这里</div>';
-        }
-
-        function copyOutput() {
-            const output = document.getElementById('output');
-            const text = output.textContent;
-            if (text === '结果将显示在这里' || text === '请输入 JSON 数据') return;
-            navigator.clipboard.writeText(text).then(() => {
-                const btn = event.target;
-                const oldText = btn.textContent;
-                btn.textContent = '已复制!';
-                setTimeout(() => btn.textContent = oldText, 1500);
-            });
+            input.value = '';
+            updateInputGutter();
+            inputMeta.textContent = '';
+            state.hasValue = false;
+            state.text = '';
+            state.value = undefined;
+            state.rootRec = null;
+            state.lastMode = '';
+            renderText('');
+            outputTree.innerHTML = '<div class="tree-empty">结果将显示在这里</div>';
+            statEl.textContent = '';
+            searchInput.value = '';
+            searchMeta.textContent = '';
+            hideError();
+            showPlaceholder('结果将显示在这里');
+            input.focus();
         }
 
         function loadExample() {
-            const example = {
+            var example = {
                 "name": "工具大全",
                 "version": "1.0.0",
-                "tools": [
-                    {"name": "Base64 加解密", "category": "编码"},
-                    {"name": "UUID 生成器", "category": "生成"},
-                    {"name": "MD5 加密", "category": "加密"}
-                ],
+                "homepage": "https://example.com/tools",
                 "active": true,
-                "count": 3
+                "createdAt": "2026-11-02T10:30:00+08:00",
+                "owner": { "nickname": "开发者", "email": "dev@example.com", "roles": ["admin", "editor"] },
+                "tools": [
+                    { "name": "Base64 加解密", "category": "编码", "count": 12, "orphan": null },
+                    { "name": "UUID 生成器", "category": "生成", "count": 8, "orphan": null },
+                    { "name": "MD5 加密", "category": "加密", "count": 5, "orphan": true }
+                ],
+                "stats": { "total": 25, "enabled": 21, "disabled": 4, "ratio": 0.84 }
             };
-            document.getElementById('input').value = JSON.stringify(example, null, 2);
-            formatJSON();
+            input.value = JSON.stringify(example, null, 2);
+            updateInputGutter();
+            runFormat('format');
         }
+
+        function loadFile(file) {
+            if (!file) return;
+            if (file.size > 20 * 1024 * 1024) {
+                showToast('文件过大，请选择 20MB 以内的文件');
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                input.value = String(e.target.result);
+                updateInputGutter();
+                runFormat('format');
+            };
+            reader.onerror = function () { showToast('文件读取失败'); };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        function downloadResult(btn) {
+            if (!state.text) { showToast('没有可下载的结果'); return; }
+            var d = new Date();
+            var p = function (n) { return String(n).padStart(2, '0'); };
+            var name = 'json-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.json';
+            var blob = new Blob([state.text], { type: 'application/json;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            if (btn) {
+                var original = btn.textContent;
+                btn.textContent = '已下载';
+                setTimeout(function () { btn.textContent = original; }, 1500);
+            }
+        }
+
+        /* ---------- 事件绑定 ---------- */
+        $('btnFormat').addEventListener('click', function () { runFormat('format'); });
+        $('btnCompress').addEventListener('click', function () { runFormat('compress'); });
+        $('btnValidate').addEventListener('click', function () { runFormat('validate'); });
+        $('btnSort').addEventListener('click', function () { runFormat('sort'); });
+        $('btnEscape').addEventListener('click', function () { runFormat('escape'); });
+        $('btnUnescape').addEventListener('click', function () { runFormat('unescape'); });
+        $('btnExample').addEventListener('click', loadExample);
+        $('btnClear').addEventListener('click', clearAll);
+        $('btnUpload').addEventListener('click', function () { $('fileInput').click(); });
+        $('fileInput').addEventListener('change', function (e) {
+            loadFile(e.target.files[0]);
+            e.target.value = '';
+        });
+        $('btnCopy').addEventListener('click', function () {
+            if (!state.text) { showToast('没有可复制的结果'); return; }
+            copyText(state.text, this);
+        });
+        $('btnDownload').addEventListener('click', function () { downloadResult(this); });
+        $('btnUseAsInput').addEventListener('click', function () {
+            if (!state.text) { showToast('没有可用的结果'); return; }
+            input.value = state.text;
+            updateInputGutter();
+            updateInputMeta();
+            hideError();
+            showToast('已将结果放入输入框');
+        });
+        $('tabTree').addEventListener('click', function () { setView('tree'); });
+        $('tabText').addEventListener('click', function () { setView('text'); });
+        $('btnExpandAll').addEventListener('click', function () {
+            if (!state.rootRec) return;
+            if (state.nodeCount > MAX_AUTO_EXPAND_NODES) showToast('数据较大，展开可能较慢');
+            expandAllIn(state.rootRec);
+        });
+        $('btnCollapseAll').addEventListener('click', function () {
+            if (!state.rootRec) return;
+            collapseAllIn(state.rootRec);
+        });
+        searchInput.addEventListener('input', runSearch);
+        searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!searchInput.value.trim()) return;
+                if (!state.hits.length) runSearch();
+                else jumpToHit(state.hitIndex + 1);
+            }
+        });
+        input.addEventListener('input', function () {
+            updateInputGutter();
+            updateInputMeta();
+            state.lastMode = 'format';
+            if (errorBar.classList.contains('show') && !errorBar.classList.contains('ok')) hideError();
+        });
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault();
+                runFormat('format');
+                return;
+            }
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                var start = input.selectionStart;
+                var end = input.selectionEnd;
+                var i = $('indent').value;
+                var unit = i === 'tab' ? '\t' : new Array(Number(i) + 1).join(' ');
+                input.setRangeText(unit, start, end, 'end');
+                updateInputGutter();
+                updateInputMeta();
+                state.lastMode = 'format';
+            }
+        });
+        $('indent').addEventListener('change', function () {
+            if (state.lastMode && input.value.trim()) runFormat(state.lastMode);
+        });
+        $('escapeUnicode').addEventListener('change', function () {
+            if (state.lastMode && input.value.trim()) runFormat(state.lastMode);
+        });
+
+        // 拖拽文件
+        var panel = document.querySelector('.panel');
+        ['dragover', 'dragenter'].forEach(function (evt) {
+            panel.addEventListener(evt, function (e) {
+                e.preventDefault();
+                panel.style.borderColor = '#667eea';
+            });
+        });
+        ['dragleave', 'dragend'].forEach(function (evt) {
+            panel.addEventListener(evt, function () {
+                panel.style.borderColor = '';
+            });
+        });
+        panel.addEventListener('drop', function (e) {
+            e.preventDefault();
+            panel.style.borderColor = '';
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+        });
+
+        /* ---------- 初始化 ---------- */
+        outputTree.innerHTML = '<div class="tree-empty">结果将显示在这里</div>';
+        setView('tree');
+        updateInputGutter();
+        updateInputMeta();
+    })();
     </script>
+    <script src="../assets/common.js"></script>
 </body>
 </html>

@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="24 个开发者常用小工具：信息编解码、图片转 Base64、代码美化、海报生成、JSON 格式化、时间戳、正则测试、MD5、二维码等，纯前端本地运行。">
     <title>工具大全 - 开发者实用工具集</title>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
     <style>
         * {
             margin: 0;
@@ -13,7 +14,7 @@
         }
 
         body {
-            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
             color: #333;
@@ -57,15 +58,19 @@
         /* Search */
         .search-container {
             max-width: 600px;
-            margin: -25px auto 40px;
+            margin: -25px auto 30px;
             padding: 0 20px;
             position: relative;
             z-index: 10;
         }
 
+        .search-wrap {
+            position: relative;
+        }
+
         .search-box {
             width: 100%;
-            padding: 15px 25px;
+            padding: 15px 52px 15px 25px;
             border: none;
             border-radius: 50px;
             font-size: 1rem;
@@ -76,6 +81,36 @@
 
         .search-box:focus {
             box-shadow: 0 4px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 50%;
+            background: #eef1f6;
+            color: #666;
+            font-size: 1.1rem;
+            line-height: 1;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .search-clear:hover { background: #e2e7ef; }
+        .search-clear.show { display: flex; }
+
+        .search-meta {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #8a94a6;
         }
 
         /* Categories */
@@ -116,7 +151,8 @@
             border: 1px solid #e8ecf1;
             text-decoration: none;
             color: inherit;
-            display: block;
+            display: flex;
+            flex-direction: column;
         }
 
         .card:hover {
@@ -157,17 +193,29 @@
             font-size: 0.9rem;
             color: #666;
             line-height: 1.5;
+            flex: 1;
         }
 
+        .card::after {
+            content: '打开工具 →';
+            margin-top: 18px;
+            font-size: 0.85rem;
+            color: #667eea;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover::after { opacity: 1; }
+
         /* Tag Colors */
-        .tag-purple { background: #f3e8ff; color: #7c3aed; }
-        .tag-blue { background: #dbeafe; color: #2563eb; }
-        .tag-green { background: #dcfce7; color: #16a34a; }
-        .tag-orange { background: #ffedd5; color: #ea580c; }
-        .tag-pink { background: #fce7f3; color: #db2777; }
-        .tag-cyan { background: #cffafe; color: #0891b2; }
-        .tag-red { background: #fee2e2; color: #dc2626; }
-        .tag-yellow { background: #fef3c7; color: #d97706; }
+        .tag-purple { background: #f3e8ff; color: #6d28d9; }
+        .tag-blue { background: #dbeafe; color: #1d4ed8; }
+        .tag-green { background: #dcfce7; color: #15803d; }
+        .tag-orange { background: #ffedd5; color: #c2410c; }
+        .tag-pink { background: #fce7f3; color: #be185d; }
+        .tag-cyan { background: #cffafe; color: #0e7490; }
+        .tag-red { background: #fee2e2; color: #b91c1c; }
+        .tag-yellow { background: #fef3c7; color: #92400e; }
         .tag-gray { background: #f3f4f6; color: #4b5563; }
 
         /* Icon Colors */
@@ -225,7 +273,11 @@
     </div>
 
     <div class="search-container">
-        <input type="text" class="search-box" id="searchBox" placeholder="搜索工具...">
+        <div class="search-wrap">
+            <input type="text" class="search-box" id="searchBox" placeholder="搜索工具..." aria-label="搜索工具" autocomplete="off">
+            <button type="button" class="search-clear" id="searchClear" aria-label="清空搜索">×</button>
+        </div>
+        <p class="search-meta" id="searchMeta">共 24 个工具</p>
     </div>
 
     <div class="container">
@@ -233,7 +285,35 @@
         <div class="category">
             <h2 class="category-title">编程开发</h2>
             <div class="cards-grid">
-                <a href="tools/copybook/compare.html" class="card" data-keywords="对照 默写 代码 对比 compare">
+                <a href="tools/json-formatter.html" class="card" data-keywords="json 格式化 美化 压缩 校验 树形 排序 转义">
+                    <span class="card-tag tag-yellow">格式化</span>
+                    <div class="card-icon icon-yellow">📋</div>
+                    <div class="card-title">JSON 格式化</div>
+                    <div class="card-desc">格式化、压缩与校验 JSON，支持树形浏览、搜索定位、键名排序和错误行列提示</div>
+                </a>
+
+                <a href="tools/timestamp.html" class="card" data-keywords="时间戳 转换 日期 时间 时区 批量">
+                    <span class="card-tag tag-pink">转换</span>
+                    <div class="card-icon icon-pink">⏰</div>
+                    <div class="card-title">时间戳转换</div>
+                    <div class="card-desc">时间戳与日期时间双向转换，支持时区、秒/毫秒切换和批量处理</div>
+                </a>
+
+                <a href="tools/codec.html" class="card" data-keywords="编解码 编码 解码 base64 url unicode hex jwt gzip 转义">
+                    <span class="card-tag tag-cyan">编码</span>
+                    <div class="card-icon icon-cyan">🔄</div>
+                    <div class="card-title">信息编解码</div>
+                    <div class="card-desc">24 种编码解码方式，支持 Base64、URL、Unicode、Hex、HTML、JWT、Gzip 等</div>
+                </a>
+
+                <a href="tools/code-beautify.html" class="card" data-keywords="代码 美化 格式化 js css html xml sql beautify 缩进 高亮">
+                    <span class="card-tag tag-yellow">美化</span>
+                    <div class="card-icon icon-yellow">🧹</div>
+                    <div class="card-title">代码美化</div>
+                    <div class="card-desc">JS、CSS、HTML、XML、SQL 代码一键格式化，自动缩进并语法高亮，支持导入文件</div>
+                </a>
+
+                <a href="tools/compare.html" class="card" data-keywords="对照 默写 代码 对比 compare">
                     <span class="card-tag tag-purple">代码</span>
                     <div class="card-icon icon-purple">📝</div>
                     <div class="card-title">对照默写本</div>
@@ -247,18 +327,25 @@
                     <div class="card-desc">对文本进行 Base64 编码与解码处理，支持中文和特殊字符</div>
                 </a>
 
+                <a href="tools/image-base64.html" class="card" data-keywords="图片 base64 datauri data url 转换 编码 还原">
+                    <span class="card-tag tag-cyan">图片</span>
+                    <div class="card-icon icon-cyan">🖼️</div>
+                    <div class="card-title">图片转 Base64</div>
+                    <div class="card-desc">上传、拖拽或粘贴图片生成 DataURI / Base64，支持在线地址与反向还原图片</div>
+                </a>
+
                 <a href="tools/uuid.html" class="card" data-keywords="uuid guid 生成器 唯一标识">
                     <span class="card-tag tag-green">生成</span>
                     <div class="card-icon icon-green">🆔</div>
                     <div class="card-title">UUID 生成器</div>
-                    <div class="card-desc">免费在线 UUID 生成器，批量生成唯一标识符，支持多种版本</div>
+                    <div class="card-desc">批量生成 v4 唯一标识，支持大小写、无连字符等输出格式</div>
                 </a>
 
                 <a href="tools/md5.html" class="card" data-keywords="md5 加密 哈希 摘要">
                     <span class="card-tag tag-orange">加密</span>
                     <div class="card-icon icon-orange">🔒</div>
                     <div class="card-title">MD5 加密</div>
-                    <div class="card-desc">对文本进行 MD5 哈希加密，支持批量处理和盐值加密</div>
+                    <div class="card-desc">对文本或文件计算 MD5 哈希，支持追加盐值</div>
                 </a>
 
                 <a href="tools/url-encode.html" class="card" data-keywords="url encode decode 编码 解码">
@@ -266,20 +353,6 @@
                     <div class="card-icon icon-cyan">🔗</div>
                     <div class="card-title">URL 编解码</div>
                     <div class="card-desc">URL 编码与解码工具，支持中文和特殊字符转换</div>
-                </a>
-
-                <a href="tools/json-formatter.html" class="card" data-keywords="json 格式化 美化 压缩 校验">
-                    <span class="card-tag tag-yellow">格式化</span>
-                    <div class="card-icon icon-yellow">📋</div>
-                    <div class="card-title">JSON 格式化</div>
-                    <div class="card-desc">JSON 数据格式化、压缩、校验工具，支持语法高亮</div>
-                </a>
-
-                <a href="tools/timestamp.html" class="card" data-keywords="时间戳 转换 日期 时间">
-                    <span class="card-tag tag-pink">转换</span>
-                    <div class="card-icon icon-pink">⏰</div>
-                    <div class="card-title">时间戳转换</div>
-                    <div class="card-desc">Unix 时间戳与日期时间相互转换，支持毫秒和秒级</div>
                 </a>
 
                 <a href="tools/regex.html" class="card" data-keywords="正则 表达式 匹配 测试">
@@ -313,7 +386,7 @@
                     <span class="card-tag tag-orange">对比</span>
                     <div class="card-icon icon-orange">📑</div>
                     <div class="card-title">文本对比</div>
-                    <div class="card-desc">两段文本差异对比，高亮显示增删改内容</div>
+                    <div class="card-desc">逐行对比两段文本，高亮显示差异行并统计增删数量</div>
                 </a>
 
                 <a href="tools/case-convert.html" class="card" data-keywords="大小写 转换 驼峰 下划线">
@@ -330,10 +403,10 @@
             <h2 class="category-title">网络工具</h2>
             <div class="cards-grid">
                 <a href="tools/shorturl.html" class="card" data-keywords="短链接 还原 解析 原始网址">
-                    <span class="card-tag tag-purple">解析</span>
+                    <span class="card-tag tag-purple">打开</span>
                     <div class="card-icon icon-purple">🌐</div>
-                    <div class="card-title">短链接还原</div>
-                    <div class="card-desc">还原短网址的原始网址，支持多种短链接服务解析</div>
+                    <div class="card-title">短链接打开</div>
+                    <div class="card-desc">校验并打开短链接，在新标签页中查看跳转后的真实网址</div>
                 </a>
 
                 <a href="tools/batch-request.html" class="card" data-keywords="批量 请求 http 接口 测试">
@@ -354,7 +427,7 @@
                     <span class="card-tag tag-green">生成</span>
                     <div class="card-icon icon-green">📱</div>
                     <div class="card-title">二维码生成</div>
-                    <div class="card-desc">在线生成二维码，支持文本、URL、WiFi 等多种类型</div>
+                    <div class="card-desc">在线生成二维码，支持自定义尺寸和容错率，可下载图片</div>
                 </a>
             </div>
         </div>
@@ -390,6 +463,13 @@
                     <div class="card-title">颜色选择器</div>
                     <div class="card-desc">颜色值转换工具，支持 HEX、RGB、HSL 格式互转</div>
                 </a>
+
+                <a href="tools/poster.html" class="card" data-keywords="海报 生成 模板 促销 图片 文案 尺寸 导出 png jpg 设计">
+                    <span class="card-tag tag-pink">设计</span>
+                    <div class="card-icon icon-pink">🪧</div>
+                    <div class="card-title">海报快速生成</div>
+                    <div class="card-desc">内置多套模板，改文案、换配色、配比例与滤镜，实时预览并下载 PNG/JPG 海报</div>
+                </a>
             </div>
         </div>
 
@@ -406,12 +486,15 @@
     <script>
         // Search functionality
         const searchBox = document.getElementById('searchBox');
+        const searchClear = document.getElementById('searchClear');
+        const searchMeta = document.getElementById('searchMeta');
         const cards = document.querySelectorAll('.card');
         const noResults = document.getElementById('noResults');
         const categories = document.querySelectorAll('.category');
+        const totalCount = cards.length;
 
-        searchBox.addEventListener('input', function() {
-            const query = this.value.toLowerCase().trim();
+        function applyFilter() {
+            const query = searchBox.value.toLowerCase().trim();
             let visibleCount = 0;
 
             cards.forEach(card => {
@@ -434,12 +517,34 @@
             });
 
             // Show no results message
-            if (visibleCount === 0 && query.length > 0) {
-                noResults.classList.add('show');
-            } else {
-                noResults.classList.remove('show');
+            noResults.classList.toggle('show', visibleCount === 0 && query.length > 0);
+            searchClear.classList.toggle('show', query.length > 0);
+            searchMeta.textContent = query.length > 0
+                ? `找到 ${visibleCount} 个工具`
+                : `共 ${totalCount} 个工具`;
+        }
+
+        searchBox.addEventListener('input', applyFilter);
+
+        searchClear.addEventListener('click', function() {
+            searchBox.value = '';
+            applyFilter();
+            searchBox.focus();
+        });
+
+        // 按 / 聚焦搜索，按 Esc 清空
+        document.addEventListener('keydown', function(e) {
+            if (e.key === '/' && document.activeElement !== searchBox) {
+                e.preventDefault();
+                searchBox.focus();
+            } else if (e.key === 'Escape' && document.activeElement === searchBox) {
+                searchBox.value = '';
+                applyFilter();
+                searchBox.blur();
             }
         });
+
+        applyFilter();
     </script>
 </body>
 </html>

@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MD5 加密 - 工具大全</title>
+    <meta name="description" content="MD5 加密 - 工具大全，纯前端本地运行的开发者小工具。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
         }
@@ -22,7 +24,7 @@
         .header a { color: white; text-decoration: none; font-size: 1.2rem; }
         .header h1 { font-size: 1.3rem; font-weight: 500; }
         .container {
-            max-width: 900px;
+            max-width: 1000px;
             margin: 30px auto;
             padding: 0 20px;
         }
@@ -59,6 +61,26 @@
             color: #555;
             font-weight: 500;
         }
+        .salt-field {
+            margin-bottom: 20px;
+            max-width: 340px;
+        }
+        .salt-field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        .salt-field input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e8ecf1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            font-family: 'Consolas', monospace;
+        }
+        .salt-field input:focus { border-color: #667eea; }
         textarea {
             width: 100%;
             min-height: 120px;
@@ -127,30 +149,30 @@
             transition: border-color 0.3s;
         }
         .file-input:hover { border-color: #667eea; }
+        .file-input.dragging { border-color: #667eea; background: #f0f7ff; }
         .file-input input { display: none; }
     </style>
+    <link rel="stylesheet" href="../assets/common.css">
 </head>
 <body>
     <div class="header">
-        <a href="../home.html">← 返回</a>
+        <a href="../index.html">← 返回</a>
         <h1>MD5 加密</h1>
     </div>
     <div class="container">
         <div class="tool-box">
-            <div class="options">
-                <div class="option-group">
-                    <label>盐值 (可选):</label>
-                    <input type="text" id="salt" placeholder="输入盐值">
-                </div>
-            </div>
-
             <div class="input-group">
                 <label>输入文本</label>
                 <textarea id="inputText" placeholder="请输入要加密的文本..."></textarea>
             </div>
 
-            <div class="file-input" onclick="document.getElementById('fileInput').click()">
-                <input type="file" id="fileInput" onchange="hashFile(event)">
+            <div class="salt-field">
+                <label for="salt">盐值（可选）</label>
+                <input type="text" id="salt" placeholder="输入盐值，将追加到文本末尾">
+            </div>
+
+            <div class="file-input" id="fileInputBox" onclick="document.getElementById('fileInput').click()">
+                <input type="file" id="fileInput" onchange="hashFile(this.files[0])">
                 <p>📁 点击或拖拽文件到这里计算 MD5</p>
             </div>
 
@@ -168,7 +190,7 @@
 
     <script>
         // MD5 implementation
-        function md5(string) {
+        function md5(string, raw) {
             function rotateLeft(lValue, iShiftBits) {
                 return (lValue << iShiftBits) | (lValue >>> (32 - iShiftBits));
             }
@@ -242,7 +264,8 @@
             const S21 = 5, S22 = 9, S23 = 14, S24 = 20;
             const S31 = 4, S32 = 11, S33 = 16, S34 = 23;
             const S41 = 6, S42 = 10, S43 = 15, S44 = 21;
-            string = unescape(encodeURIComponent(string));
+            // raw 为 true 时按字节串处理（文件哈希），否则按 UTF-8 文本处理
+            string = raw ? string : unescape(encodeURIComponent(string));
             x = convertToWordArray(string);
             a = 0x67452301; b = 0xEFCDAB89; c = 0x98BADCFE; d = 0x10325476;
             for (k = 0; k < x.length; k += 16) {
@@ -327,7 +350,7 @@
             const hashValue = document.getElementById('hashValue');
 
             if (!input) {
-                alert('请输入要加密的文本');
+                showToast("请输入要加密的文本");
                 return;
             }
 
@@ -342,19 +365,48 @@
             document.getElementById('result').style.display = 'none';
         }
 
-        function hashFile(event) {
-            const file = event.target.files[0];
+        function hashFile(file) {
             if (!file) return;
+            if (file.size > 100 * 1024 * 1024) {
+                showToast("文件过大，请选择 100MB 以内的文件");
+                return;
+            }
+
+            const hashValue = document.getElementById('hashValue');
+            const result = document.getElementById('result');
+            hashValue.textContent = '计算中...';
+            result.style.display = 'block';
 
             const reader = new FileReader();
             reader.onload = function(e) {
-                const content = e.target.result;
-                const hash = md5(content);
-                document.getElementById('hashValue').textContent = hash;
-                document.getElementById('result').style.display = 'block';
+                const bytes = new Uint8Array(e.target.result);
+                let binary = '';
+                const chunkSize = 0x8000;
+                for (let i = 0; i < bytes.length; i += chunkSize) {
+                    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+                }
+                hashValue.textContent = md5(binary, true);
             };
-            reader.readAsBinaryString(file);
+            reader.onerror = function() {
+                hashValue.textContent = '文件读取失败';
+            };
+            reader.readAsArrayBuffer(file);
         }
+
+        const fileInputBox = document.getElementById('fileInputBox');
+        fileInputBox.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            fileInputBox.classList.add('dragging');
+        });
+        fileInputBox.addEventListener('dragleave', function() {
+            fileInputBox.classList.remove('dragging');
+        });
+        fileInputBox.addEventListener('drop', function(e) {
+            e.preventDefault();
+            fileInputBox.classList.remove('dragging');
+            if (e.dataTransfer.files[0]) hashFile(e.dataTransfer.files[0]);
+        });
     </script>
+    <script src="../assets/common.js"></script>
 </body>
 </html>

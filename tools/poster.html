@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海报快速生成 - 工具大全</title>
+    <meta name="description" content="在线海报快速生成工具，内置多套模板，可替换主图、修改文案与配色、调节画布比例和滤镜，实时预览并导出 PNG/JPG 海报，纯前端本地运行。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+    <link rel="stylesheet" href="../assets/common.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px 20px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 0 0 auto;
+        }
+        .header a { color: #fff; text-decoration: none; font-size: 1.2rem; line-height: 1; opacity: .9; }
+        .header a:hover { opacity: 1; }
+        .header h1 { font-size: 1.2rem; font-weight: 500; }
+        .header .sub { margin-left: auto; font-size: .8rem; opacity: .82; }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 16px auto;
+            padding: 0 20px 16px;
+            flex: 1;
+            display: flex;
+            min-height: 0;
+        }
+        .editor-container {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 440px minmax(0, 1fr);
+            gap: 14px;
+            min-height: 0;
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: #fff;
+            border: 1px solid #e8ecf1;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+            overflow: hidden;
+        }
+
+        /* 左侧标签 */
+        .tabs {
+            flex: 0 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-bottom: 1px solid #eef1f6;
+        }
+        .tab {
+            padding: 14px 4px 12px;
+            border: none;
+            border-bottom: 2px solid transparent;
+            background: none;
+            color: #6b7280;
+            font-family: inherit;
+            font-size: .9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .tab:hover { color: #4c51bf; }
+        .tab.active { color: #4f6ef2; border-bottom-color: #4f6ef2; font-weight: 600; }
+        .tab svg { width: 15px; height: 15px; }
+
+        .pane-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; }
+
+        /* 通用字段 */
+        .field { margin-bottom: 14px; }
+        .field > label {
+            display: block;
+            font-size: .82rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 7px;
+        }
+        .input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e4e9f0;
+            border-radius: 9px;
+            background: #fff;
+            color: #1f2937;
+            font-family: inherit;
+            font-size: .86rem;
+            outline: none;
+            transition: border-color .18s, box-shadow .18s;
+        }
+        .input:focus { border-color: #8b9bf0; box-shadow: 0 0 0 3px rgba(102,126,234,.14); }
+
+        .top-row { display: grid; grid-template-columns: minmax(0,1fr) 138px; gap: 14px; }
+
+        .thumb {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px dashed #d9dfe8;
+            background: #f8fafc;
+            aspect-ratio: 4 / 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .thumb-empty {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1f2430, #4a5568);
+            color: rgba(255,255,255,.75);
+            font-size: .78rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: .08em;
+        }
+        .thumb-btn {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 8px;
+            border: none;
+            background: rgba(17,24,39,.72);
+            color: #fff;
+            font-family: inherit;
+            font-size: .8rem;
+            cursor: pointer;
+        }
+        .thumb-btn:hover { background: rgba(17,24,39,.86); }
+        .thumb-reset {
+            display: block;
+            width: 100%;
+            margin-top: 6px;
+            padding: 0;
+            border: none;
+            background: none;
+            color: #667eea;
+            font-family: inherit;
+            font-size: .76rem;
+            text-align: right;
+            cursor: pointer;
+        }
+        .thumb-reset:hover { text-decoration: underline; }
+
+        .color-field { margin-bottom: 14px; }
+        .color-field label { display: block; font-size: .82rem; font-weight: 600; color: #374151; margin-bottom: 7px; }
+        .color-line { display: flex; align-items: center; gap: 10px; }
+        .color-line input[type="color"] {
+            width: 100%;
+            height: 38px;
+            padding: 4px;
+            border: 1px solid #e4e9f0;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+        }
+        .color-line .hex { font-size: .75rem; color: #98a2b3; width: 62px; text-transform: uppercase; }
+
+        /* 模板列表 */
+        .tpl-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .tpl {
+            border: 1px solid #e8ecf1;
+            border-radius: 10px;
+            padding: 6px;
+            background: #fff;
+            cursor: pointer;
+            font-family: inherit;
+            transition: border-color .18s, box-shadow .18s, transform .18s;
+        }
+        .tpl:hover { border-color: #c3ccf5; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.07); }
+        .tpl.active { border-color: #4f6ef2; box-shadow: 0 0 0 2px rgba(79,110,242,.16); }
+        .tpl-art {
+            display: block;
+            position: relative;
+            aspect-ratio: 3 / 4;
+            border-radius: 6px;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--f), var(--t));
+        }
+        .tpl-block {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 42%;
+            background: var(--a);
+        }
+        .tpl-art::after {
+            content: '';
+            position: absolute;
+            left: 10%;
+            top: 10%;
+            width: 58%;
+            height: 7%;
+            border-radius: 2px;
+            background: rgba(255,255,255,.78);
+            box-shadow: 0 14px 0 -3px rgba(255,255,255,.45), 0 26px 0 -3px rgba(255,255,255,.28);
+        }
+        .tpl-art[data-layout="overlay"] .tpl-block {
+            height: 100%;
+            background: linear-gradient(180deg, rgba(0,0,0,0) 38%, var(--a) 92%);
+        }
+        .tpl-art[data-layout="frame"] .tpl-block {
+            top: 7%;
+            bottom: auto;
+            left: 7%;
+            right: 7%;
+            height: 50%;
+            border-radius: 5px;
+            background: rgba(255,255,255,.82);
+        }
+        .tpl-name {
+            display: block;
+            margin-top: 6px;
+            font-size: .74rem;
+            color: #4b5563;
+            text-align: center;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        /* 高级分组 */
+        .group {
+            border: 1px solid #eef1f6;
+            border-radius: 10px;
+            padding: 0 12px 4px;
+            margin-bottom: 14px;
+        }
+        .group-title {
+            font-size: .82rem;
+            font-weight: 600;
+            color: #374151;
+            padding: 12px 0 10px;
+            border-bottom: 1px solid #f1f4f9;
+            margin-bottom: 4px;
+        }
+        .slider-row { padding: 9px 0; }
+        .slider-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: .78rem;
+            color: #4b5563;
+            margin-bottom: 6px;
+        }
+        .slider-head b { color: #4f6ef2; font-weight: 600; font-variant-numeric: tabular-nums; }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            border-radius: 3px;
+            background: #e6eaf2;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #4f6ef2;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(79,110,242,.4);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border: none;
+            border-radius: 50%;
+            background: #4f6ef2;
+            cursor: pointer;
+        }
+        .select {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #e4e9f0;
+            border-radius: 9px;
+            background: #fff;
+            color: #1f2937;
+            font-family: inherit;
+            font-size: .84rem;
+            outline: none;
+        }
+        .group .field:last-child { margin-bottom: 14px; }
+
+        /* 预览 */
+        .preview-panel .panel-head {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid #eef1f6;
+        }
+        .panel-head h2 { font-size: .9rem; font-weight: 600; color: #374151; }
+        .zoom { display: flex; gap: 6px; }
+        .zoom button {
+            padding: 5px 12px;
+            border: 1px solid #e4e9f0;
+            border-radius: 7px;
+            background: #fff;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: .78rem;
+            cursor: pointer;
+        }
+        .zoom button:hover { border-color: #c3ccf5; color: #4c51bf; background: #f8faff; }
+
+        .preview-body {
+            flex: 1;
+            min-height: 0;
+            padding: 16px;
+            background: #eef1f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #poster {
+            display: block;
+            border-radius: 2px;
+            box-shadow: 0 10px 30px rgba(15,23,42,.16);
+            background: #fff;
+        }
+        .preview-foot {
+            flex: 0 0 auto;
+            padding: 12px 16px;
+            border-top: 1px solid #eef1f6;
+            display: flex;
+            justify-content: center;
+        }
+        .btn {
+            padding: 9px 22px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            font-family: inherit;
+            font-size: .86rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all .2s;
+        }
+        .btn.primary {
+            background: #4f6ef2;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(79,110,242,.3);
+        }
+        .btn.primary:hover { background: #4260e0; box-shadow: 0 6px 16px rgba(79,110,242,.38); }
+        .btn svg { width: 15px; height: 15px; }
+
+        @media (max-width: 980px) {
+            body { height: auto; overflow: visible; }
+            .container { display: block; margin: 14px auto; }
+            .editor-container { grid-template-columns: 1fr; }
+            .header .sub { display: none; }
+            .pane-wrap { max-height: none; overflow: visible; }
+            .preview-body { height: 460px; flex: none; }
+            .tpl-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 520px) {
+            .top-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../index.html" aria-label="返回首页">←</a>
+        <h1>海报快速生成</h1>
+        <span class="sub">选模板、改文案、换配色，实时预览并下载</span>
+    </div>
+
+    <div class="container">
+        <div class="editor-container">
+            <section class="panel">
+                <div class="tabs" role="tablist">
+                    <button type="button" class="tab active" data-tab="tpl" role="tab">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                        模板
+                    </button>
+                    <button type="button" class="tab" data-tab="edit" role="tab">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                        编辑
+                    </button>
+                    <button type="button" class="tab" data-tab="adv" role="tab">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                        高级
+                    </button>
+                </div>
+
+                <div class="pane-wrap">
+                    <!-- 模板 -->
+                    <div class="pane" data-pane="tpl">
+                        <div class="tpl-grid" id="tplGrid"></div>
+                    </div>
+
+                    <!-- 编辑 -->
+                    <div class="pane" data-pane="edit" hidden>
+                        <div class="top-row">
+                            <div class="field">
+                                <label>主图</label>
+                                <div class="thumb">
+                                    <img id="thumbImg" alt="主图预览" hidden>
+                                    <div class="thumb-empty" id="thumbEmpty">默认主图</div>
+                                    <button type="button" class="thumb-btn" id="pickImgBtn">更换图片</button>
+                                </div>
+                                <button type="button" class="thumb-reset" id="resetImgBtn" hidden>恢复默认主图</button>
+                            </div>
+                            <div>
+                                <div class="color-field">
+                                    <label>背景颜色</label>
+                                    <div class="color-line">
+                                        <input type="color" id="bgColor" value="#f4555f">
+                                        <span class="hex" id="bgHex">#F4555F</span>
+                                    </div>
+                                </div>
+                                <div class="color-field">
+                                    <label>文字颜色</label>
+                                    <div class="color-line">
+                                        <input type="color" id="textColor" value="#2b2b2b">
+                                        <span class="hex" id="textHex">#2B2B2B</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="titleInput">标题</label>
+                            <input class="input" id="titleInput" value="限时优惠" maxlength="40">
+                        </div>
+                        <div class="field">
+                            <label for="subInput">副标题</label>
+                            <input class="input" id="subInput" value="全场商品5折起" maxlength="60">
+                        </div>
+                        <div class="field">
+                            <label for="dateInput">日期</label>
+                            <input class="input" id="dateInput" value="2026年11月1日-11月30日" maxlength="60">
+                        </div>
+                        <div class="field">
+                            <label for="footInput">底部提示文字</label>
+                            <input class="input" id="footInput" value="扫码或长按识别二维码" maxlength="60">
+                        </div>
+                        <div class="field">
+                            <label for="foot2Input">底部副提示文字</label>
+                            <input class="input" id="foot2Input" value="了解更多详情" maxlength="60">
+                        </div>
+                    </div>
+
+                    <!-- 高级 -->
+                    <div class="pane" data-pane="adv" hidden>
+                        <div class="group">
+                            <div class="group-title">布局调整</div>
+                            <div class="field">
+                                <label for="ratio">画布比例</label>
+                                <select class="select" id="ratio">
+                                    <option value="r23" selected>2:3（竖版海报）</option>
+                                    <option value="r34">3:4（社交分享）</option>
+                                    <option value="r11">1:1（方形）</option>
+                                    <option value="r916">9:16（长图）</option>
+                                </select>
+                            </div>
+                            <div class="slider-row">
+                                <div class="slider-head"><span>宽度比例</span><b id="wScaleVal">100%</b></div>
+                                <input type="range" id="wScale" min="50" max="150" value="100" step="5">
+                            </div>
+                            <div class="slider-row">
+                                <div class="slider-head"><span>高度比例</span><b id="hScaleVal">100%</b></div>
+                                <input type="range" id="hScale" min="50" max="150" value="100" step="5">
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="group-title">滤镜效果</div>
+                            <div class="slider-row">
+                                <div class="slider-head"><span>亮度</span><b id="brightVal">100%</b></div>
+                                <input type="range" id="bright" min="50" max="150" value="100" step="1">
+                            </div>
+                            <div class="slider-row">
+                                <div class="slider-head"><span>对比度</span><b id="contrastVal">100%</b></div>
+                                <input type="range" id="contrast" min="50" max="150" value="100" step="1">
+                            </div>
+                            <div class="slider-row">
+                                <div class="slider-head"><span>饱和度</span><b id="saturateVal">100%</b></div>
+                                <input type="range" id="saturate" min="0" max="200" value="100" step="1">
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="group-title">导出选项</div>
+                            <div class="slider-row">
+                                <div class="slider-head"><span>导出质量</span><b id="qualityVal">90%</b></div>
+                                <input type="range" id="quality" min="60" max="100" value="90" step="1">
+                            </div>
+                            <div class="field">
+                                <label for="format">导出格式</label>
+                                <select class="select" id="format">
+                                    <option value="png" selected>PNG</option>
+                                    <option value="jpeg">JPG</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel preview-panel">
+                <div class="panel-head">
+                    <h2>预览</h2>
+                    <div class="zoom">
+                        <button type="button" id="zoomOut">缩小</button>
+                        <button type="button" id="zoomReset">重置</button>
+                        <button type="button" id="zoomIn">放大</button>
+                    </div>
+                </div>
+                <div class="preview-body" id="previewBody">
+                    <canvas id="poster" aria-label="海报预览"></canvas>
+                </div>
+                <div class="preview-foot">
+                    <button type="button" class="btn primary" id="downloadBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg>
+                        下载海报
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <input type="file" id="imgInput" accept="image/*" hidden>
+
+    <script src="../assets/common.js"></script>
+    <script>
+        const $ = function (id) { return document.getElementById(id); };
+
+        const RATIOS = {
+            r23: { w: 800, h: 1200 },
+            r34: { w: 800, h: 1067 },
+            r11: { w: 800, h: 800 },
+            r916: { w: 800, h: 1422 }
+        };
+
+        const TEMPLATES = [
+            { id: 'red', name: '促销红', layout: 'split', bg: '#f4555f', text: '#2b2b2b', from: '#1f2430', to: '#4a5568', art: '#f4555f' },
+            { id: 'black', name: '极简黑', layout: 'overlay', bg: '#111827', text: '#ffffff', from: '#0b0f19', to: '#334155', art: '#ffffff' },
+            { id: 'blue', name: '渐变蓝', layout: 'frame', bg: '#764ba2', text: '#ffffff', from: '#667eea', to: '#764ba2', art: '#ffffff' },
+            { id: 'orange', name: '活力橙', layout: 'split', bg: '#ff8a3d', text: '#ffffff', from: '#7c2d12', to: '#fdba74', art: '#ffffff' },
+            { id: 'green', name: '清新绿', layout: 'split', bg: '#2fbf8f', text: '#ffffff', from: '#064e3b', to: '#6ee7b7', art: '#ffffff' },
+            { id: 'purple', name: '深空紫', layout: 'overlay', bg: '#2d1b4e', text: '#ffffff', from: '#1e1b4b', to: '#7c3aed', art: '#ffffff' },
+            { id: 'white', name: '极简白', layout: 'split', bg: '#f3f4f6', text: '#111827', from: '#cbd5e1', to: '#f8fafc', art: '#334155' },
+            { id: 'cyan', name: '科技青', layout: 'frame', bg: '#0ea5e9', text: '#ffffff', from: '#0f172a', to: '#0ea5e9', art: '#ffffff' }
+        ];
+
+        const state = {
+            template: 'red',
+            bg: '#f4555f',
+            text: '#2b2b2b',
+            title: '限时优惠',
+            subtitle: '全场商品5折起',
+            date: '2026年11月1日-11月30日',
+            foot: '扫码或长按识别二维码',
+            foot2: '了解更多详情',
+            ratio: 'r23',
+            wScale: 100,
+            hScale: 100,
+            bright: 100,
+            contrast: 100,
+            saturate: 100,
+            quality: 90,
+            format: 'png',
+            zoom: 1,
+            image: null,
+            imageName: ''
+        };
+
+        let renderQueued = false;
+
+        function queueDraw() {
+            if (renderQueued) return;
+            renderQueued = true;
+            const run = function () {
+                if (!renderQueued) return;
+                renderQueued = false;
+                drawPoster();
+            };
+            requestAnimationFrame(run);
+            setTimeout(run, 80);
+        }
+
+        function templateById(id) {
+            for (let i = 0; i < TEMPLATES.length; i++) if (TEMPLATES[i].id === id) return TEMPLATES[i];
+            return TEMPLATES[0];
+        }
+
+        /* ---------- 模板列表 ---------- */
+        function renderTemplates() {
+            const grid = $('tplGrid');
+            let html = '';
+            for (let i = 0; i < TEMPLATES.length; i++) {
+                const t = TEMPLATES[i];
+                html += '<button type="button" class="tpl' + (t.id === state.template ? ' active' : '') + '" data-tpl="' + t.id + '">' +
+                    '<span class="tpl-art" data-layout="' + t.layout + '" style="--f:' + t.from + ';--t:' + t.to + ';--a:' + t.bg + '">' +
+                    '<span class="tpl-block"></span></span>' +
+                    '<span class="tpl-name">' + t.name + '</span>' +
+                    '</button>';
+            }
+            grid.innerHTML = html;
+
+            grid.querySelectorAll('.tpl').forEach(function (el) {
+                el.addEventListener('click', function () {
+                    applyTemplate(el.dataset.tpl);
+                });
+            });
+        }
+
+        function applyTemplate(id) {
+            const t = templateById(id);
+            state.template = id;
+            state.bg = t.bg;
+            state.text = t.text;
+            $('bgColor').value = t.bg;
+            $('textColor').value = t.text;
+            $('bgHex').textContent = t.bg.toUpperCase();
+            $('textHex').textContent = t.text.toUpperCase();
+            document.querySelectorAll('.tpl').forEach(function (el) {
+                el.classList.toggle('active', el.dataset.tpl === id);
+            });
+            queueDraw();
+        }
+
+        /* ---------- 标签切换 ---------- */
+        function setTab(name) {
+            document.querySelectorAll('.tab').forEach(function (tab) {
+                const on = tab.dataset.tab === name;
+                tab.classList.toggle('active', on);
+                tab.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            document.querySelectorAll('.pane').forEach(function (pane) {
+                pane.hidden = pane.dataset.pane !== name;
+            });
+        }
+
+        document.querySelectorAll('.tab').forEach(function (tab) {
+            tab.addEventListener('click', function () { setTab(tab.dataset.tab); });
+        });
+
+        /* ---------- 表单绑定 ---------- */
+        function bindText(id, key) {
+            $(id).addEventListener('input', function () {
+                state[key] = this.value;
+                queueDraw();
+            });
+        }
+        bindText('titleInput', 'title');
+        bindText('subInput', 'subtitle');
+        bindText('dateInput', 'date');
+        bindText('footInput', 'foot');
+        bindText('foot2Input', 'foot2');
+
+        $('bgColor').addEventListener('input', function () {
+            state.bg = this.value;
+            $('bgHex').textContent = this.value.toUpperCase();
+            queueDraw();
+        });
+        $('textColor').addEventListener('input', function () {
+            state.text = this.value;
+            $('textHex').textContent = this.value.toUpperCase();
+            queueDraw();
+        });
+
+        function bindSlider(id, key, labelId) {
+            $(id).addEventListener('input', function () {
+                state[key] = Number(this.value);
+                $(labelId).textContent = this.value + '%';
+                queueDraw();
+            });
+        }
+        bindSlider('wScale', 'wScale', 'wScaleVal');
+        bindSlider('hScale', 'hScale', 'hScaleVal');
+        bindSlider('bright', 'bright', 'brightVal');
+        bindSlider('contrast', 'contrast', 'contrastVal');
+        bindSlider('saturate', 'saturate', 'saturateVal');
+        bindSlider('quality', 'quality', 'qualityVal');
+
+        $('ratio').addEventListener('change', function () {
+            state.ratio = this.value;
+            queueDraw();
+        });
+        $('format').addEventListener('change', function () {
+            state.format = this.value;
+        });
+
+        /* ---------- 主图 ---------- */
+        $('pickImgBtn').addEventListener('click', function () { $('imgInput').click(); });
+        $('imgInput').addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            this.value = '';
+            if (!file) return;
+            if (!/^image\//.test(file.type)) { showToast('请选择图片文件'); return; }
+            const reader = new FileReader();
+            reader.onload = function () {
+                loadImage(String(reader.result), file.name);
+            };
+            reader.onerror = function () { showToast('图片读取失败'); };
+            reader.readAsDataURL(file);
+        });
+
+        function loadImage(src, name) {
+            const img = new Image();
+            img.onload = function () {
+                state.image = img;
+                state.imageName = name || '自定义图片';
+                const thumb = $('thumbImg');
+                thumb.src = src;
+                thumb.hidden = false;
+                $('thumbEmpty').hidden = true;
+                $('resetImgBtn').hidden = false;
+                queueDraw();
+                showToast('主图已更新');
+            };
+            img.onerror = function () { showToast('图片加载失败，请重试'); };
+            img.src = src;
+        }
+
+        $('resetImgBtn').addEventListener('click', function () {
+            state.image = null;
+            state.imageName = '';
+            $('thumbImg').hidden = true;
+            $('thumbImg').removeAttribute('src');
+            $('thumbEmpty').hidden = false;
+            $('resetImgBtn').hidden = true;
+            queueDraw();
+        });
+
+        /* ---------- 缩放与下载 ---------- */
+        function applyZoom() {
+            const canvas = $('poster');
+            const body = $('previewBody');
+            const avail = Math.max(160, body.clientHeight - 32);
+            const target = Math.round(540 * state.zoom);
+            const h = Math.min(target, avail);
+            canvas.style.height = h + 'px';
+            canvas.style.width = 'auto';
+        }
+
+        $('zoomIn').addEventListener('click', function () {
+            state.zoom = Math.min(1.8, state.zoom + 0.15);
+            applyZoom();
+        });
+        $('zoomOut').addEventListener('click', function () {
+            state.zoom = Math.max(0.4, state.zoom - 0.15);
+            applyZoom();
+        });
+        $('zoomReset').addEventListener('click', function () {
+            state.zoom = 1;
+            applyZoom();
+        });
+
+        $('downloadBtn').addEventListener('click', function () {
+            const canvas = $('poster');
+            const mime = state.format === 'jpeg' ? 'image/jpeg' : 'image/png';
+            const quality = state.format === 'jpeg' ? state.quality / 100 : undefined;
+            const url = canvas.toDataURL(mime, quality);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'poster-' + Date.now() + '.' + (state.format === 'jpeg' ? 'jpg' : 'png');
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('海报已开始下载');
+        });
+
+        window.addEventListener('resize', function () { applyZoom(); });
+
+        /* ---------- 绘制 ---------- */
+        const FONT = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif';
+
+        function hexToRgb(hex) {
+            let h = String(hex).replace('#', '');
+            if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+            const n = parseInt(h, 16);
+            return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+        }
+
+        function rgba(hex, alpha) {
+            const c = hexToRgb(hex);
+            return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + alpha + ')';
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            const rr = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + rr, y);
+            ctx.arcTo(x + w, y, x + w, y + h, rr);
+            ctx.arcTo(x + w, y + h, x, y + h, rr);
+            ctx.arcTo(x, y + h, x, y, rr);
+            ctx.arcTo(x, y, x + w, y, rr);
+            ctx.closePath();
+        }
+
+        function wrapText(ctx, text, maxWidth, maxLines) {
+            if (!text) return [];
+            const lines = [];
+            let cur = '';
+            let cut = false;
+            for (let i = 0; i < text.length; i++) {
+                const test = cur + text[i];
+                if (ctx.measureText(test).width > maxWidth && cur) {
+                    if (lines.length + 1 >= maxLines) { cut = true; break; }
+                    lines.push(cur);
+                    cur = text[i];
+                } else {
+                    cur = test;
+                }
+            }
+            if (cut && cur) cur = cur.slice(0, Math.max(0, cur.length - 1)) + '…';
+            if (cur) lines.push(cur);
+            return lines;
+        }
+
+        function drawSpaced(ctx, text, cx, cy, gap) {
+            ctx.save();
+            ctx.textAlign = 'left';
+            let total = 0;
+            const widths = [];
+            for (let i = 0; i < text.length; i++) {
+                const w = ctx.measureText(text[i]).width;
+                widths.push(w);
+                total += w + (i ? gap : 0);
+            }
+            let x = cx - total / 2;
+            for (let i = 0; i < text.length; i++) {
+                if (text[i] !== ' ') ctx.fillText(text[i], x, cy);
+                x += widths[i] + gap;
+            }
+            ctx.restore();
+        }
+
+        function drawCover(ctx, img, x, y, w, h) {
+            const ir = img.width / img.height;
+            const r = w / h;
+            let sw, sh, sx, sy;
+            if (ir > r) {
+                sh = img.height;
+                sw = sh * r;
+                sx = (img.width - sw) / 2;
+                sy = 0;
+            } else {
+                sw = img.width;
+                sh = sw / r;
+                sx = 0;
+                sy = (img.height - sh) / 2;
+            }
+            ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        }
+
+        function drawPlaceholder(ctx, x, y, w, h, t, zoneH) {
+            const zh = zoneH || h;
+            const g = ctx.createLinearGradient(x, y, x + w, y + h);
+            g.addColorStop(0, t.from);
+            g.addColorStop(1, t.to);
+            ctx.fillStyle = g;
+            ctx.fillRect(x, y, w, h);
+
+            ctx.save();
+            ctx.globalAlpha = 0.16;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x + w * 0.82, y + zh * 0.26, Math.min(w, zh) * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,255,255,.32)';
+            ctx.lineWidth = Math.max(1.5, w * 0.004);
+            ctx.beginPath();
+            ctx.arc(x + w * 0.2, y + zh * 0.82, Math.min(w, zh) * 0.16, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = t.art;
+            ctx.font = '800 ' + Math.round(zh * 0.2) + 'px ' + FONT;
+            drawSpaced(ctx, 'SALE', x + w / 2, y + zh * 0.44, Math.round(zh * 0.04));
+            ctx.fillStyle = 'rgba(255,255,255,.85)';
+            ctx.font = '600 ' + Math.round(zh * 0.058) + 'px ' + FONT;
+            drawSpaced(ctx, '50% OFF', x + w / 2, y + zh * 0.64, Math.round(zh * 0.012));
+            ctx.restore();
+        }
+
+        function drawImageArea(ctx, x, y, w, h, t, zoneH) {
+            if (state.image) {
+                ctx.save();
+                ctx.filter = 'brightness(' + state.bright + '%) contrast(' + state.contrast + '%) saturate(' + state.saturate + '%)';
+                drawCover(ctx, state.image, x, y, w, h);
+                ctx.restore();
+            } else {
+                drawPlaceholder(ctx, x, y, w, h, t, zoneH);
+            }
+        }
+
+        function buildTextLayout(ctx, maxW, areaH, W, scale) {
+            const titleSize = Math.round(Math.min(W * 0.075, areaH * 0.18) * scale);
+            const subSize = Math.round(Math.min(W * 0.042, areaH * 0.1) * scale);
+            const dateSize = Math.round(Math.min(W * 0.028, areaH * 0.068) * scale);
+            const footSize = Math.round(Math.min(W * 0.024, areaH * 0.058) * scale);
+
+            ctx.font = '700 ' + titleSize + 'px ' + FONT;
+            const titleLines = wrapText(ctx, state.title, maxW, 2);
+            ctx.font = '600 ' + subSize + 'px ' + FONT;
+            const subLines = wrapText(ctx, state.subtitle, maxW - Math.round(W * 0.1), 2);
+
+            let needed = titleLines.length * titleSize * 1.24;
+            needed += areaH * 0.06;
+            needed += subLines.length * subSize * 1.55;
+            if (state.date) needed += areaH * 0.025 + dateSize * 1.8;
+            needed += areaH * 0.05 + Math.max(2, areaH * 0.008) + areaH * 0.075;
+            if (state.foot) needed += footSize * 1.5;
+            if (state.foot2) needed += footSize * 1.5;
+
+            return {
+                titleSize: titleSize,
+                subSize: subSize,
+                dateSize: dateSize,
+                footSize: footSize,
+                titleLines: titleLines,
+                subLines: subLines,
+                areaH: areaH,
+                needed: needed
+            };
+        }
+
+        function fitLayout(ctx, maxW, areaH, W, startY, maxBottom) {
+            let scale = 1;
+            let layout = buildTextLayout(ctx, maxW, areaH, W, scale);
+            const space = maxBottom - startY;
+            for (let i = 0; i < 4 && layout.needed > space && scale > 0.62; i++) {
+                const next = Math.max(0.62, scale * (space / layout.needed) * 0.98);
+                if (next >= scale) break;
+                scale = next;
+                layout = buildTextLayout(ctx, maxW, areaH, W, scale);
+            }
+            return layout;
+        }
+
+        function drawTextLayout(ctx, t, x, startY, maxW, layout, W) {
+            const areaH = layout.areaH;
+            const titleSize = layout.titleSize;
+            const subSize = layout.subSize;
+            const dateSize = layout.dateSize;
+            const footSize = layout.footSize;
+            let y = startY;
+
+            ctx.save();
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = t.text;
+
+            ctx.font = '700 ' + titleSize + 'px ' + FONT;
+            for (let i = 0; i < layout.titleLines.length; i++) {
+                ctx.fillText(layout.titleLines[i], x, y);
+                y += Math.round(titleSize * 1.24);
+            }
+            y += Math.round(areaH * 0.06);
+
+            ctx.font = '600 ' + subSize + 'px ' + FONT;
+            for (let i = 0; i < layout.subLines.length; i++) {
+                ctx.fillText(layout.subLines[i], x, y);
+                if (i === layout.subLines.length - 1) {
+                    const tw = ctx.measureText(layout.subLines[i]).width;
+                    const lineX = x + tw + Math.round(W * 0.02);
+                    const lineEnd = Math.min(x + maxW, lineX + Math.round(W * 0.2));
+                    if (lineEnd - lineX > W * 0.02) {
+                        ctx.save();
+                        ctx.strokeStyle = t.lineColor;
+                        ctx.lineWidth = Math.max(1, W * 0.0022);
+                        ctx.beginPath();
+                        ctx.moveTo(lineX, y + subSize * 0.72);
+                        ctx.lineTo(lineEnd, y + subSize * 0.72);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+                y += Math.round(subSize * 1.55);
+            }
+
+            if (state.date) {
+                y += Math.round(areaH * 0.025);
+                ctx.font = '400 ' + dateSize + 'px ' + FONT;
+                ctx.fillText(state.date, x, y);
+                y += Math.round(dateSize * 1.8);
+            }
+
+            y += Math.round(areaH * 0.05);
+            const barH = Math.max(2, Math.round(areaH * 0.008));
+            ctx.fillStyle = t.lineColor;
+            ctx.fillRect(x, y, Math.round(W * 0.055), barH);
+            y += barH + Math.round(areaH * 0.075);
+
+            ctx.fillStyle = t.text;
+            ctx.font = '500 ' + footSize + 'px ' + FONT;
+            if (state.foot) {
+                ctx.fillText(state.foot, x, y);
+                y += Math.round(footSize * 1.5);
+            }
+            if (state.foot2) {
+                ctx.fillText(state.foot2, x, y);
+                y += Math.round(footSize * 1.5);
+            }
+
+            ctx.restore();
+        }
+
+        function drawSplit(ctx, W, H, t) {
+            const imgH = Math.round(H * 0.56);
+            drawImageArea(ctx, 0, 0, W, imgH, t);
+
+            ctx.fillStyle = state.bg;
+            ctx.fillRect(0, imgH, W, H - imgH);
+
+            const pad = Math.round(W * 0.07);
+            const blockH = H - imgH;
+            const areaH = blockH * 0.82;
+            const maxW = W - pad * 2;
+            const probe = buildTextLayout(ctx, maxW, areaH, W, 1);
+            const offset = Math.max(Math.round(blockH * 0.1), Math.round((blockH - probe.needed) / 2));
+            const startY = imgH + offset;
+            const layout = fitLayout(ctx, maxW, areaH, W, startY, H - Math.round(pad * 0.45));
+            drawTextLayout(ctx, t, pad, startY, maxW, layout, W);
+        }
+
+        function drawOverlay(ctx, W, H, t) {
+            drawImageArea(ctx, 0, 0, W, H, t, Math.round(H * 0.52));
+
+            const scrimTop = Math.round(H * 0.42);
+            const g = ctx.createLinearGradient(0, scrimTop, 0, H);
+            g.addColorStop(0, rgba(state.bg, 0));
+            g.addColorStop(0.5, rgba(state.bg, 0.62));
+            g.addColorStop(1, rgba(state.bg, 0.97));
+            ctx.fillStyle = g;
+            ctx.fillRect(0, scrimTop, W, H - scrimTop);
+
+            const pad = Math.round(W * 0.07);
+            const startY = Math.round(H * 0.6);
+            const areaH = (H - startY) * 0.86;
+            const maxW = W - pad * 2;
+            const layout = fitLayout(ctx, maxW, areaH, W, startY, H - Math.round(pad * 0.45));
+            drawTextLayout(ctx, t, pad, startY, maxW, layout, W);
+        }
+
+        function drawFrame(ctx, W, H, t) {
+            const g = ctx.createLinearGradient(0, 0, W, H);
+            g.addColorStop(0, t.from);
+            g.addColorStop(1, state.bg);
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+
+            const pad = Math.round(W * 0.06);
+            const cardH = Math.round(H * 0.47);
+
+            ctx.save();
+            roundRect(ctx, pad, pad, W - pad * 2, cardH, Math.round(W * 0.028));
+            ctx.clip();
+            drawImageArea(ctx, pad, pad, W - pad * 2, cardH, t);
+            ctx.restore();
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,255,255,.38)';
+            ctx.lineWidth = Math.max(1.5, W * 0.004);
+            roundRect(ctx, pad, pad, W - pad * 2, cardH, Math.round(W * 0.028));
+            ctx.stroke();
+            ctx.restore();
+
+            const startY = pad + cardH + Math.round(H * 0.05);
+            const areaH = (H - startY - pad) * 0.95;
+            const tx = pad + Math.round(W * 0.012);
+            const maxW = W - pad * 2 - Math.round(W * 0.024);
+            const layout = fitLayout(ctx, maxW, areaH, W, startY, H - Math.round(pad * 0.5));
+            drawTextLayout(ctx, t, tx, startY, maxW, layout, W);
+        }
+
+        function drawPoster() {
+            const canvas = $('poster');
+            const ratio = RATIOS[state.ratio] || RATIOS.r23;
+            const W = Math.max(320, Math.round(ratio.w * state.wScale / 100));
+            const H = Math.max(320, Math.round(ratio.h * state.hScale / 100));
+
+            canvas.width = W;
+            canvas.height = H;
+
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, W, H);
+
+            const base = templateById(state.template);
+            const t = {
+                layout: base.layout,
+                from: base.from,
+                to: base.to,
+                art: base.art,
+                text: state.text,
+                lineColor: rgba(state.text, 0.45)
+            };
+
+            if (base.layout === 'overlay') drawOverlay(ctx, W, H, t);
+            else if (base.layout === 'frame') drawFrame(ctx, W, H, t);
+            else drawSplit(ctx, W, H, t);
+
+            applyZoom();
+        }
+
+        /* ---------- 初始化 ---------- */
+        renderTemplates();
+        setTab('tpl');
+        applyZoom();
+        drawPoster();
+    </script>
+</body>
+</html>

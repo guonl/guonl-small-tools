@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>中文/Unicode 转换 - 工具大全</title>
+    <meta name="description" content="中文/Unicode 转换 - 工具大全，纯前端本地运行的开发者小工具。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
         }
@@ -22,7 +24,7 @@
         .header a { color: white; text-decoration: none; font-size: 1.2rem; }
         .header h1 { font-size: 1.3rem; font-weight: 500; }
         .container {
-            max-width: 900px;
+            max-width: 1000px;
             margin: 30px auto;
             padding: 0 20px;
         }
@@ -117,17 +119,18 @@
             line-height: 1.6;
         }
     </style>
+    <link rel="stylesheet" href="../assets/common.css">
 </head>
 <body>
     <div class="header">
-        <a href="../home.html">← 返回</a>
+        <a href="../index.html">← 返回</a>
         <h1>中文/Unicode 转换</h1>
     </div>
     <div class="container">
         <div class="tool-box">
             <div class="mode-switch">
-                <button class="mode-btn active" onclick="setMode('toUnicode')">中文 → Unicode</button>
-                <button class="mode-btn" onclick="setMode('toChinese')">Unicode → 中文</button>
+                <button class="mode-btn active" onclick="setMode('toUnicode', this)">中文 → Unicode</button>
+                <button class="mode-btn" onclick="setMode('toChinese', this)">Unicode → 中文</button>
             </div>
 
             <div class="options">
@@ -161,7 +164,7 @@
             </div>
 
             <div class="btn-group">
-                <button class="btn btn-secondary" onclick="copyResult()">复制结果</button>
+                <button class="btn btn-secondary" onclick="copyResult(this)">复制结果</button>
             </div>
         </div>
     </div>
@@ -169,10 +172,10 @@
     <script>
         let mode = 'toUnicode';
 
-        function setMode(m) {
+        function setMode(m, btn) {
             mode = m;
             document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            btn.classList.add("active");
             document.getElementById('inputLabel').textContent = m === 'toUnicode' ? '输入中文' : '输入 Unicode';
             document.getElementById('actionBtn').textContent = m === 'toUnicode' ? '转换为 Unicode' : '转换为中文';
             document.getElementById('result').textContent = '结果将显示在这里...';
@@ -224,16 +227,12 @@
             document.getElementById('result').textContent = '结果将显示在这里...';
         }
 
-        function copyResult() {
+        function copyResult(btn) {
             const result = document.getElementById('result').textContent;
             if (result === '结果将显示在这里...') return;
-            navigator.clipboard.writeText(result).then(() => {
-                const btn = event.target;
-                const oldText = btn.textContent;
-                btn.textContent = '已复制!';
-                setTimeout(() => btn.textContent = oldText, 1500);
-            });
+            copyText(result, btn);
         }
     </script>
+    <script src="../assets/common.js"></script>
 </body>
 </html>

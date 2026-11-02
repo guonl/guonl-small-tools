@@ -1,2 +1,5 @@
 /.idea/
 .DS_Store
+/.agent-browser/
+/.claude/
+/.tmp/

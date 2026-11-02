@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代码美化 - 工具大全</title>
+    <meta name="description" content="在线代码美化工具，支持 JavaScript、CSS、HTML、XML、SQL 五种代码的格式化与缩进美化，带语法高亮，纯前端本地运行。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+    <link rel="stylesheet" href="../assets/common.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px 20px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 0 0 auto;
+        }
+        .header a { color: #fff; text-decoration: none; font-size: 1.2rem; line-height: 1; opacity: .9; }
+        .header a:hover { opacity: 1; }
+        .header h1 { font-size: 1.2rem; font-weight: 500; }
+        .header .sub { margin-left: auto; font-size: .8rem; opacity: .82; }
+
+        .container {
+            width: 100%;
+            max-width: 1440px;
+            margin: 16px auto;
+            padding: 0 20px 16px;
+            flex: 1;
+            display: flex;
+            min-height: 0;
+        }
+        .tool-box {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            gap: 12px;
+        }
+
+        /* 示例条 */
+        .example-bar {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #fff;
+            border: 1px solid #e8ecf1;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.04);
+            flex-wrap: wrap;
+        }
+        .example-label {
+            font-size: .72rem;
+            letter-spacing: .1em;
+            color: #9aa4b2;
+            text-transform: uppercase;
+        }
+        .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+        .chip {
+            padding: 5px 12px;
+            border: 1px solid #e4e9f0;
+            border-radius: 20px;
+            background: #fbfcfe;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: .8rem;
+            cursor: pointer;
+            transition: all .18s;
+        }
+        .chip:hover { border-color: #c3ccf5; background: #f3f6ff; color: #4c51bf; }
+        .chip.active { border-color: #667eea; background: #eef2ff; color: #4c51bf; }
+
+        /* 编辑器区 */
+        .editor-container {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .panel {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: #fff;
+            border: 1px solid #e8ecf1;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+            overflow: hidden;
+        }
+        .panel-head {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 14px;
+            border-bottom: 1px solid #eef1f6;
+            background: #fcfdff;
+        }
+        .panel-head h2 { font-size: .88rem; font-weight: 600; color: #374151; }
+        .panel-tools { display: flex; align-items: center; gap: 12px; }
+        .stat { font-size: .74rem; color: #98a2b3; font-variant-numeric: tabular-nums; }
+        .link-btn {
+            border: none;
+            background: none;
+            padding: 0;
+            color: #667eea;
+            font-family: inherit;
+            font-size: .76rem;
+            cursor: pointer;
+        }
+        .link-btn:hover { text-decoration: underline; }
+        .link-btn.on { color: #4c51bf; font-weight: 600; }
+
+        .panel-body {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            position: relative;
+        }
+
+        /* 输入区 */
+        .gutter {
+            flex: 0 0 46px;
+            overflow: hidden;
+            padding: 12px 8px 12px 0;
+            border-right: 1px solid #f1f4f9;
+            background: #fbfcfe;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: #b6bfcc;
+            text-align: right;
+            user-select: none;
+        }
+        .gutter span { display: block; }
+        #source {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            outline: none;
+            resize: none;
+            padding: 12px 14px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: #1f2937;
+            background: #fff;
+            tab-size: 4;
+            white-space: pre;
+            overflow: auto;
+        }
+        #source::placeholder { color: #b0b8c4; }
+
+        /* 输出区 */
+        .code-scroll {
+            flex: 1;
+            min-width: 0;
+            overflow: auto;
+            padding: 12px 0;
+            background: #fff;
+        }
+        .code-view {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: #1f2937;
+            min-width: max-content;
+        }
+        .line { display: flex; align-items: flex-start; padding: 0 14px 0 0; }
+        .line:hover { background: #fafbff; }
+        .ln {
+            flex: 0 0 46px;
+            text-align: right;
+            padding-right: 12px;
+            color: #c2cad6;
+            user-select: none;
+            font-variant-numeric: tabular-nums;
+        }
+        .lc { white-space: pre; }
+        .code-view.wrap { min-width: 0; }
+        .code-view.wrap .lc { white-space: pre-wrap; word-break: break-word; }
+
+        .code-empty, .code-error {
+            padding: 40px 24px;
+            text-align: center;
+            font-size: .85rem;
+            color: #9aa4b2;
+            line-height: 1.8;
+        }
+        .code-error { color: #b91c1c; text-align: left; }
+        .code-error b { display: block; margin-bottom: 6px; font-size: .9rem; }
+        .code-error span { display: block; margin-top: 4px; color: #7f1d1d; font-size: .8rem; }
+
+        /* 语法高亮 */
+        .tk-cmt { color: #94a3b8; font-style: italic; }
+        .tk-str { color: #15803d; }
+        .tk-num { color: #c2410c; }
+        .tk-kw  { color: #7c3aed; }
+        .tk-fn  { color: #1d4ed8; }
+        .tk-var { color: #0e7490; }
+        .tk-op  { color: #64748b; }
+        .tk-tag { color: #be185d; }
+        .tk-attr { color: #b45309; }
+        .tk-punc { color: #94a3b8; }
+
+        /* 底部操作栏 */
+        .action-bar {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: #fff;
+            border: 1px solid #e8ecf1;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.04);
+            flex-wrap: wrap;
+        }
+        .lang-group { display: flex; gap: 6px; flex-wrap: wrap; }
+        .lang { position: relative; }
+        .lang input { position: absolute; opacity: 0; pointer-events: none; }
+        .lang span {
+            display: inline-block;
+            padding: 6px 13px;
+            border: 1px solid #e4e9f0;
+            border-radius: 8px;
+            background: #fbfcfe;
+            color: #6b7280;
+            font-size: .8rem;
+            cursor: pointer;
+            user-select: none;
+            transition: all .18s;
+        }
+        .lang span:hover { border-color: #c3ccf5; }
+        .lang input:checked + span {
+            border-color: #667eea;
+            background: #eef2ff;
+            color: #4c51bf;
+            font-weight: 600;
+        }
+        .lang input:focus-visible + span { box-shadow: 0 0 0 3px rgba(102,126,234,.22); }
+
+        select#indent {
+            padding: 6px 8px;
+            border: 1px solid #e4e9f0;
+            border-radius: 8px;
+            background: #fbfcfe;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: .8rem;
+            outline: none;
+        }
+        .switch { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: #6b7280; cursor: pointer; }
+        .switch input { accent-color: #667eea; }
+
+        .spacer { flex: 1; }
+        .btn {
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            font-family: inherit;
+            font-size: .85rem;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .btn.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(102,126,234,.28);
+        }
+        .btn.primary:hover { box-shadow: 0 6px 16px rgba(102,126,234,.38); transform: translateY(-1px); }
+        .btn.ghost { background: #fff; border-color: #e4e9f0; color: #4b5563; }
+        .btn.ghost:hover { border-color: #c3ccf5; color: #4c51bf; background: #f8faff; }
+        .btn:active { transform: translateY(0); }
+
+        @media (max-width: 900px) {
+            body { height: auto; overflow: visible; }
+            .container { display: block; margin: 14px auto; }
+            .editor-container { grid-template-columns: 1fr; }
+            .panel-body { height: 320px; flex: none; }
+            .header .sub { display: none; }
+            .action-bar { padding: 10px 12px; }
+            .spacer { display: none; }
+            .btn { flex: 1; }
+            .gutter, .ln { flex-basis: 38px; padding-right: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../index.html" aria-label="返回首页">←</a>
+        <h1>代码美化</h1>
+        <span class="sub">JS / CSS / HTML / XML / SQL 格式化与语法高亮</span>
+    </div>
+
+    <div class="container">
+        <div class="tool-box">
+            <div class="example-bar">
+                <span class="example-label">示例</span>
+                <div class="chips">
+                    <button type="button" class="chip" data-sample="js">JS 示例</button>
+                    <button type="button" class="chip" data-sample="css">CSS 示例</button>
+                    <button type="button" class="chip" data-sample="html">HTML 示例</button>
+                    <button type="button" class="chip" data-sample="xml">XML 示例</button>
+                    <button type="button" class="chip" data-sample="sql">SQL 示例</button>
+                </div>
+            </div>
+
+            <div class="editor-container">
+                <section class="panel">
+                    <div class="panel-head">
+                        <h2>原始代码</h2>
+                        <div class="panel-tools">
+                            <span class="stat" id="inputStat">0 行</span>
+                            <button type="button" class="link-btn" id="uploadBtn">导入文件</button>
+                            <input type="file" id="fileInput" accept=".js,.mjs,.ts,.css,.less,.scss,.html,.htm,.xml,.svg,.sql,.txt" hidden>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="gutter" id="gutter"><span>1</span></div>
+                        <textarea id="source" spellcheck="false" autocomplete="off" autocapitalize="off"
+                            placeholder="在此粘贴需要美化的代码，或点击上方示例按钮"></textarea>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-head">
+                        <h2>美化结果</h2>
+                        <div class="panel-tools">
+                            <span class="stat" id="outputStat">等待格式化</span>
+                            <button type="button" class="link-btn" id="wrapBtn" aria-pressed="false">自动换行</button>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="code-scroll" id="codeScroll">
+                            <div class="code-view" id="codeView">
+                                <div class="code-empty" id="codeEmpty">点击「格式化」查看美化后的代码</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="action-bar">
+                <div class="lang-group" role="radiogroup" aria-label="代码语言">
+                    <label class="lang"><input type="radio" name="lang" value="js" checked><span>JS</span></label>
+                    <label class="lang"><input type="radio" name="lang" value="css"><span>CSS</span></label>
+                    <label class="lang"><input type="radio" name="lang" value="html"><span>HTML</span></label>
+                    <label class="lang"><input type="radio" name="lang" value="xml"><span>XML</span></label>
+                    <label class="lang"><input type="radio" name="lang" value="sql"><span>SQL</span></label>
+                </div>
+                <select id="indent" aria-label="缩进">
+                    <option value="2">缩进 2 空格</option>
+                    <option value="4" selected>缩进 4 空格</option>
+                    <option value="tab">制表符</option>
+                </select>
+                <label class="switch"><input type="checkbox" id="hlToggle" checked> 语法高亮</label>
+                <div class="spacer"></div>
+                <button type="button" class="btn ghost" id="clearBtn">清空</button>
+                <button type="button" class="btn ghost" id="copyBtn">复制结果</button>
+                <button type="button" class="btn primary" id="formatBtn">格式化</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/common.js"></script>
+    <script>
+        const $ = function (id) { return document.getElementById(id); };
+
+        const sourceEl = $('source');
+        const gutterEl = $('gutter');
+        const codeView = $('codeView');
+        const codeScroll = $('codeScroll');
+        const inputStat = $('inputStat');
+        const outputStat = $('outputStat');
+        const indentEl = $('indent');
+        const hlToggle = $('hlToggle');
+        const wrapBtn = $('wrapBtn');
+
+        let currentLang = 'js';
+        let resultText = '';
+        let resultLang = 'js';
+        let hasResult = false;
+
+        /* ---------- 工具函数 ---------- */
+        function esc(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function indentUnit() {
+            const v = indentEl.value;
+            return v === 'tab' ? '\t' : ' '.repeat(parseInt(v, 10) || 4);
+        }
+
+        function updateInputStat() {
+            const v = sourceEl.value;
+            const lines = v ? v.split('\n').length : 0;
+            inputStat.textContent = lines + ' 行 · ' + v.length + ' 字符';
+        }
+
+        function syncGutter() {
+            const count = sourceEl.value ? sourceEl.value.split('\n').length : 1;
+            const frag = document.createDocumentFragment();
+            for (let i = 1; i <= count; i++) {
+                const s = document.createElement('span');
+                s.textContent = i;
+                frag.appendChild(s);
+            }
+            gutterEl.innerHTML = '';
+            gutterEl.appendChild(frag);
+            gutterEl.scrollTop = sourceEl.scrollTop;
+        }
+
+        /* 把带换行的 HTML 片段拆成按行的数组，跨行标签在行尾闭合、行首重开 */
+        function splitHighlight(html) {
+            const out = [];
+            const open = [];
+            let cur = '';
+            let i = 0;
+            while (i < html.length) {
+                const ch = html[i];
+                if (ch === '<') {
+                    const j = html.indexOf('>', i);
+                    if (j === -1) { cur += esc(html.slice(i)); break; }
+                    const tag = html.slice(i, j + 1);
+                    if (tag.slice(0, 2) === '</') open.pop();
+                    else if (tag.slice(-2) !== '/>') open.push(tag);
+                    cur += tag;
+                    i = j + 1;
+                    continue;
+                }
+                if (ch === '\n') {
+                    out.push(cur + open.map(function () { return '</span>'; }).join(''));
+                    cur = open.join('');
+                    i++;
+                    continue;
+                }
+                cur += ch;
+                i++;
+            }
+            out.push(cur);
+            return out;
+        }
+
+        function renderEmpty(text) {
+            hasResult = false;
+            resultText = '';
+            codeView.className = 'code-view' + (codeView.classList.contains('wrap') ? ' wrap' : '');
+            codeView.innerHTML = '<div class="code-empty">' + esc(text) + '</div>';
+            outputStat.textContent = '等待格式化';
+        }
+
+        function renderError(message, detail) {
+            hasResult = false;
+            resultText = '';
+            codeView.innerHTML = '<div class="code-error"><b>无法完成美化</b>' + esc(message) +
+                (detail ? '<span>' + esc(detail) + '</span>' : '') + '</div>';
+            outputStat.textContent = '格式化失败';
+        }
+
+        function renderOutput() {
+            const useHl = hlToggle.checked;
+            let html;
+            if (useHl) {
+                html = highlightCode(resultLang, resultText);
+            } else {
+                html = esc(resultText);
+            }
+            const lines = splitHighlight(html);
+            let buf = '';
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i] || ' ';
+                buf += '<div class="line"><span class="ln">' + (i + 1) + '</span><span class="lc">' + line + '</span></div>';
+            }
+            codeView.innerHTML = buf;
+            hasResult = true;
+            outputStat.textContent = lines.length + ' 行';
+            codeScroll.scrollTop = 0;
+        }
+
+        /* ---------- 主流程 ---------- */
+        function formatNow(silent) {
+            const src = sourceEl.value;
+            if (!src.trim()) {
+                renderEmpty('请先输入或粘贴需要美化的代码');
+                if (!silent) showToast('请输入代码');
+                return;
+            }
+            let out;
+            try {
+                out = formatCode(currentLang, src, indentUnit());
+            } catch (err) {
+                renderError(err && err.message ? err.message : '代码解析失败', err && err.detail ? err.detail : '');
+                return;
+            }
+            resultLang = currentLang;
+            resultText = out;
+            renderOutput();
+            if (!silent) showToast('已美化 ' + out.split('\n').length + ' 行代码');
+        }
+
+        function setLang(lang, reformat) {
+            currentLang = lang;
+            const radio = document.querySelector('input[name="lang"][value="' + lang + '"]');
+            if (radio) radio.checked = true;
+            document.querySelectorAll('.chip').forEach(function (c) {
+                c.classList.toggle('active', c.dataset.sample === lang);
+            });
+            if (reformat && sourceEl.value.trim()) formatNow(true);
+        }
+
+        /* ---------- 事件绑定 ---------- */
+        sourceEl.addEventListener('input', function () {
+            syncGutter();
+            updateInputStat();
+        });
+        sourceEl.addEventListener('scroll', function () {
+            gutterEl.scrollTop = sourceEl.scrollTop;
+        });
+        sourceEl.addEventListener('keydown', function (e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = sourceEl.selectionStart;
+                const end = sourceEl.selectionEnd;
+                const unit = indentUnit();
+                sourceEl.value = sourceEl.value.slice(0, start) + unit + sourceEl.value.slice(end);
+                sourceEl.selectionStart = sourceEl.selectionEnd = start + unit.length;
+                syncGutter();
+                updateInputStat();
+            }
+        });
+        sourceEl.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                formatNow(false);
+            }
+        });
+
+        $('formatBtn').addEventListener('click', function () { formatNow(false); });
+
+        $('copyBtn').addEventListener('click', function () {
+            if (!hasResult || !resultText) { showToast('还没有可复制的结果'); return; }
+            copyText(resultText, this, '已复制');
+        });
+
+        $('clearBtn').addEventListener('click', function () {
+            sourceEl.value = '';
+            syncGutter();
+            updateInputStat();
+            renderEmpty('点击「格式化」查看美化后的代码');
+            currentLang = 'js';
+            setLang('js', false);
+            sourceEl.focus();
+        });
+
+        document.querySelectorAll('input[name="lang"]').forEach(function (radio) {
+            radio.addEventListener('change', function () { setLang(this.value, true); });
+        });
+
+        document.querySelectorAll('.chip').forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                const key = chip.dataset.sample;
+                const sample = SAMPLES[key];
+                if (!sample) return;
+                sourceEl.value = sample;
+                syncGutter();
+                updateInputStat();
+                setLang(key, false);
+                formatNow(true);
+            });
+        });
+
+        indentEl.addEventListener('change', function () {
+            if (sourceEl.value.trim()) formatNow(true);
+        });
+        hlToggle.addEventListener('change', function () {
+            if (hasResult) renderOutput();
+        });
+
+        wrapBtn.addEventListener('click', function () {
+            const on = codeView.classList.toggle('wrap');
+            wrapBtn.classList.toggle('on', on);
+            wrapBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+
+        $('uploadBtn').addEventListener('click', function () { $('fileInput').click(); });
+        $('fileInput').addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function () {
+                sourceEl.value = String(reader.result || '').replace(/\r\n?/g, '\n');
+                syncGutter();
+                updateInputStat();
+                const ext = (file.name.split('.').pop() || '').toLowerCase();
+                const map = { js: 'js', mjs: 'js', ts: 'js', css: 'css', less: 'css', scss: 'css', html: 'html', htm: 'html', svg: 'xml', xml: 'xml', sql: 'sql' };
+                if (map[ext]) setLang(map[ext], true);
+                else formatNow(true);
+                showToast('已导入 ' + file.name);
+            };
+            reader.onerror = function () { showToast('文件读取失败'); };
+            reader.readAsText(file, 'utf-8');
+            this.value = '';
+        });
+
+        /* ================= 示例代码 ================= */
+        const SAMPLES = {
+            js: "function calc(a,b){if(a>b){return {max:a,min:b,list:[1,2,3].map(function(x){return x*2})}}else{return {max:b,min:a}}}\n" +
+                "const user={name:'张三',age:18,tags:['前端','工具'],greet:function(){console.log('hi',this.name)}};\n" +
+                "for(let i=0;i<3;i++){if(i%2===0){continue}console.log(`item ${i}`,i**2)}",
+            css: ".card{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:12px;background:#fff}" +
+                 "@media (max-width:600px){.card{flex-direction:column;padding:12px}}.card:hover{box-shadow:0 8px 24px rgba(0,0,0,.12)}",
+            html: "<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"UTF-8\"><title>示例页面</title></head><body>" +
+                  "<div class=\"wrap\"><h1>标题</h1><p>这是一段<strong>加粗</strong>文字，<a href=\"https://example.com\">链接</a>。</p>" +
+                  "<img src=\"logo.png\" alt=\"logo\"><ul><li>第一项</li><li>第二项</li></ul></div></body></html>",
+            xml: "<?xml version=\"1.0\" encoding=\"UTF-8\"?><root><person><name>张三</name><age>28</age><city>北京</city></person>" +
+                 "<person><name>李四</name><age>32</age><city>上海</city></person><meta total=\"2\" updated=\"2024-05-01\"/></root>",
+            sql: "select u.id,u.name,count(o.id) as order_count from users u left join orders o on o.user_id=u.id " +
+                 "where u.status=1 and o.created_at>='2024-01-01' group by u.id,u.name having count(o.id)>0 order by order_count desc limit 10;"
+        };
+
+        /* ================= 通用 ================= */
+        function fmtError(message, detail) {
+            const err = new Error(message);
+            err.detail = detail || '';
+            return err;
+        }
+
+        function formatCode(lang, src, unit) {
+            const text = String(src).replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
+            let out;
+            if (lang === 'js') out = formatJs(text, unit);
+            else if (lang === 'css') out = formatCss(text, unit);
+            else if (lang === 'html') out = formatMarkup(text, unit, 'html');
+            else if (lang === 'xml') out = formatMarkup(text, unit, 'xml');
+            else if (lang === 'sql') out = formatSql(text, unit);
+            else throw fmtError('不支持的语言');
+            return out.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
+        }
+
+        /* ================= JS ================= */
+        const JS_KEYWORDS = ['break','case','catch','class','const','continue','debugger','default','delete','do','else',
+            'export','extends','finally','for','function','if','import','in','instanceof','let','new','return','super',
+            'switch','this','throw','try','typeof','var','void','while','with','yield','async','await','of','static',
+            'get','set','true','false','null','undefined','NaN','Infinity','arguments'];
+        const JS_KW_SET = new Set(JS_KEYWORDS);
+        const JS_CONTROL = new Set(['if', 'for', 'while', 'switch', 'catch', 'with']);
+        const JS_SPACE_KEYWORD = new Set(['return','typeof','instanceof','in','of','void','delete','new','throw','case','await','yield','function']);
+        const JS_UNARY_PREV = new Set(['(', '[', '{', ',', ';', ':', '?', '!', '~', '=', '==', '===', '!=', '!==',
+            '&&', '||', '??', '=>', '+', '-', '*', '/', '%', '<', '>', '<=', '>=', '+=', '-=', '*=', '/=', '%=',
+            '&=', '|=', '^=', '**', '?']);
+        const JS_PUNCT = ['>>>=', '...', '===', '!==', '**=', '<<=', '>>=', '>>>', '&&=', '||=', '??=', '=>',
+            '==', '!=', '<=', '>=', '&&', '||', '??', '?.', '++', '--', '+=', '-=', '*=', '/=', '%=', '&=',
+            '|=', '^=', '**', '<<', '>>'];
+
+        function jsSkipString(src, i) {
+            const quote = src[i];
+            let j = i + 1;
+            while (j < src.length) {
+                if (src[j] === '\\') { j += 2; continue; }
+                if (src[j] === quote) return j + 1;
+                if (src[j] === '\n') return j;
+                j++;
+            }
+            return j;
+        }
+
+        function jsScanTemplate(src, i) {
+            let j = i + 1;
+            let depth = 0;
+            while (j < src.length) {
+                const c = src[j];
+                if (c === '\\') { j += 2; continue; }
+                if (depth === 0 && c === '`') return j + 1;
+                if (c === '$' && src[j + 1] === '{') { depth++; j += 2; continue; }
+                if (depth > 0 && c === '}') { depth--; j++; continue; }
+                if (depth > 0 && (c === '"' || c === "'")) { j = jsSkipString(src, j); continue; }
+                if (depth > 0 && c === '`') { j = jsScanTemplate(src, j); continue; }
+                j++;
+            }
+            return j;
+        }
+
+        function jsScanRegex(src, i) {
+            let j = i + 1;
+            let inClass = false;
+            while (j < src.length) {
+                const c = src[j];
+                if (c === '\\') { j += 2; continue; }
+                if (c === '\n') return -1;
+                if (inClass) { if (c === ']') inClass = false; j++; continue; }
+                if (c === '[') { inClass = true; j++; continue; }
+                if (c === '/') {
+                    j++;
+                    while (j < src.length && /[a-z]/i.test(src[j])) j++;
+                    return j;
+                }
+                j++;
+            }
+            return -1;
+        }
+
+        function jsRegexAllowed(toks) {
+            for (let k = toks.length - 1; k >= 0; k--) {
+                const t = toks[k];
+                if (t.type === 'comment') continue;
+                if (t.type === 'word') return JS_KW_SET.has(t.value) && ['this', 'super', 'true', 'false', 'null', 'undefined'].indexOf(t.value) < 0;
+                if (t.type === 'punct') return [')', ']', '}', '++', '--'].indexOf(t.value) < 0;
+                return false;
+            }
+            return true;
+        }
+
+        function tokenizeJs(src) {
+            const toks = [];
+            let i = 0;
+            let nl = 0;
+            function add(type, end) {
+                toks.push({ type: type, value: src.slice(i, end), start: i, end: end, nl: nl });
+                nl = 0;
+                i = end;
+            }
+            while (i < src.length) {
+                const c = src[i];
+                if (c === '\n') { nl++; i++; continue; }
+                if (c === ' ' || c === '\t' || c === '\r') { i++; continue; }
+
+                if (c === '/' && src[i + 1] === '/') {
+                    let j = src.indexOf('\n', i);
+                    if (j < 0) j = src.length;
+                    add('comment', j);
+                    continue;
+                }
+                if (c === '/' && src[i + 1] === '*') {
+                    let j = src.indexOf('*/', i + 2);
+                    j = j < 0 ? src.length : j + 2;
+                    add('comment', j);
+                    continue;
+                }
+                if (c === '"' || c === "'") { add('string', jsSkipString(src, i)); continue; }
+                if (c === '`') { add('template', jsScanTemplate(src, i)); continue; }
+                if (c === '/' && jsRegexAllowed(toks)) {
+                    const j = jsScanRegex(src, i);
+                    if (j > i) { add('regex', j); continue; }
+                }
+                if ((c >= '0' && c <= '9') || (c === '.' && src[i + 1] >= '0' && src[i + 1] <= '9')) {
+                    const m = /^(?:0[xX][0-9a-fA-F]+|0[bB][01]+|0[oO][0-7]+|\d+(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)n?/.exec(src.slice(i, i + 64));
+                    if (m) { add('number', i + m[0].length); continue; }
+                }
+                const wm = /^[A-Za-z_$\u0080-\uffff][\w$\u0080-\uffff]*/.exec(src.slice(i, i + 256));
+                if (wm) { add('word', i + wm[0].length); continue; }
+
+                let hit = '';
+                for (let p = 0; p < JS_PUNCT.length; p++) {
+                    if (src.startsWith(JS_PUNCT[p], i)) { hit = JS_PUNCT[p]; break; }
+                }
+                if (hit) { add('punct', i + hit.length); continue; }
+                add('punct', i + 1);
+            }
+            return toks;
+        }
+
+        function formatJs(src, unit) {
+            const toks = tokenizeJs(src);
+            if (!toks.length) return '';
+
+            let brace = 0;
+            for (let k = 0; k < toks.length; k++) {
+                const t = toks[k];
+                if (t.type === 'punct') {
+                    if (t.value === '{') brace++;
+                    else if (t.value === '}') brace--;
+                    if (brace < 0) throw fmtError('花括号不匹配：多出一个 “}”', '请检查代码中是否缺少左花括号或多余的右花括号');
+                }
+            }
+            if (brace !== 0) throw fmtError('花括号不匹配：缺少 ' + brace + ' 个 “}”', '请检查 if / function / 对象字面量是否闭合');
+
+            const lines = [];
+            let buf = '';
+            let lineStart = true;
+            let level = 0;
+            let paren = 0;
+            let caseOpen = false;
+            const stack = [];
+
+            function put(text) {
+                if (lineStart) { buf = unit.repeat(level); lineStart = false; }
+                buf += text;
+            }
+            function sp() {
+                if (lineStart) return;
+                const last = buf.charAt(buf.length - 1);
+                if (last === '' || last === ' ' || last === '\t') return;
+                if ('([{'.indexOf(last) >= 0) return;
+                buf += ' ';
+            }
+            function endLine() {
+                const s = buf.replace(/[ \t]+$/, '');
+                if (s && s !== unit.repeat(level)) lines.push(s);
+                else if (s) lines.push(s);
+                buf = '';
+                lineStart = true;
+            }
+            function blankBefore(tok) {
+                if (!lineStart || tok.nl < 2 || !lines.length) return;
+                if (lines[lines.length - 1] !== '') lines.push('');
+            }
+            function valueLike(prev) {
+                if (!prev) return false;
+                if (prev.type === 'word' || prev.type === 'number' || prev.type === 'string' || prev.type === 'regex' || prev.type === 'template') return true;
+                return prev.type === 'punct' && [')', ']', '}', '++', '--'].indexOf(prev.value) >= 0;
+            }
+            function looksDestructure(k) {
+                let depth = 0;
+                for (let q = k + 1; q < toks.length; q++) {
+                    const tk = toks[q];
+                    if (tk.type !== 'punct') continue;
+                    if (tk.value === '{' || tk.value === '(' || tk.value === '[') depth++;
+                    else if (tk.value === '}' || tk.value === ')' || tk.value === ']') {
+                        if (depth === 0) return true;
+                        depth--;
+                    } else if (tk.value === ':' && depth === 0) return false;
+                }
+                return false;
+            }
+            function braceFollowsSwitch(k) {
+                if (!(k > 0 && toks[k - 1].type === 'punct' && toks[k - 1].value === ')')) return false;
+                let depth = 0;
+                for (let q = k - 1; q >= 0; q--) {
+                    const tk = toks[q];
+                    if (tk.type !== 'punct') continue;
+                    if (tk.value === ')') depth++;
+                    else if (tk.value === '(') {
+                        depth--;
+                        if (depth === 0) {
+                            const before = toks[q - 1];
+                            return !!before && before.type === 'word' && before.value === 'switch';
+                        }
+                    }
+                }
+                return false;
+            }
+            function braceKind(prev) {
+                if (!prev) return 'block';
+                if (prev.type === 'punct') {
+                    if (prev.value === '=>') return 'block';
+                    if (['=', '(', '[', ',', ':', '?', '...'].indexOf(prev.value) >= 0) return 'object';
+                    return 'block';
+                }
+                if (prev.type === 'word') {
+                    if (['return', 'typeof', 'yield', 'await', 'in', 'of', 'case', 'default'].indexOf(prev.value) >= 0) return 'object';
+                    if (['const', 'let', 'var', 'import', 'export'].indexOf(prev.value) >= 0) return 'flat';
+                    return 'block';
+                }
+                return 'block';
+            }
+
+            for (let k = 0; k < toks.length; k++) {
+                const t = toks[k];
+                const prev = toks[k - 1];
+                const next = toks[k + 1];
+                blankBefore(t);
+
+                if (t.type === 'comment') {
+                    if (t.value.slice(0, 2) === '/*') {
+                        const parts = t.value.split('\n');
+                        if (parts.length === 1) {
+                            if (!lineStart) sp();
+                            put(t.value);
+                            sp();
+                        } else {
+                            endLine();
+                            for (let q = 0; q < parts.length; q++) {
+                                lines.push(unit.repeat(level) + parts[q].trim());
+                            }
+                        }
+                    } else {
+                        endLine();
+                        put(t.value);
+                        endLine();
+                    }
+                    continue;
+                }
+
+                if (t.type === 'punct') {
+                    const v = t.value;
+                    if (v === '{') {
+                        let kind = braceKind(prev);
+                        if (kind === 'block' && braceFollowsSwitch(k)) kind = 'switch';
+                        if (kind === 'object' && prev.type === 'punct' && ['(', ','].indexOf(prev.value) >= 0 && looksDestructure(k)) kind = 'flat';
+                        if (prev && !(prev.type === 'punct' && '([{'.indexOf(prev.value) >= 0)) sp();
+                        if (next && next.type === 'punct' && next.value === '}' && kind !== 'flat') {
+                            put('{}');
+                            k++;
+                            continue;
+                        }
+                        put('{');
+                        stack.push(kind);
+                        if (kind === 'switch') caseOpen = false;
+                        if (kind !== 'flat') { endLine(); level++; }
+                        continue;
+                    }
+                    if (v === '}') {
+                        const kind = stack.length ? stack.pop() : 'block';
+                        if (kind === 'switch' && caseOpen) { level = Math.max(0, level - 1); caseOpen = false; }
+                        if (kind === 'flat' || kind === 'paren' || kind === 'array') { put('}'); continue; }
+                        endLine();
+                        level = Math.max(0, level - 1);
+                        const cont = next && (
+                            (next.type === 'punct' && [')', ']', ',', ';', '.', '?.', ':', '?', '=', '}'].indexOf(next.value) >= 0) ||
+                            (next.type === 'word' && ['else', 'catch', 'finally', 'while', 'in'].indexOf(next.value) >= 0)
+                        );
+                        put('}');
+                        if (cont) { if (next.type === 'word') sp(); }
+                        else endLine();
+                        continue;
+                    }
+                    if (v === ';') {
+                        put(';');
+                        if (paren === 0) endLine();
+                        else sp();
+                        continue;
+                    }
+                    if (v === ',') {
+                        put(',');
+                        if (stack.length && stack[stack.length - 1] === 'object') endLine();
+                        else sp();
+                        continue;
+                    }
+                    if (v === ':') {
+                        if (stack.length && stack[stack.length - 1] === 'switch' && !caseOpen) {
+                            put(':');
+                            endLine();
+                            level++;
+                            caseOpen = true;
+                            continue;
+                        }
+                        if (prev && prev.type === 'punct' && prev.value === '}') sp();
+                        put(':');
+                        sp();
+                        continue;
+                    }
+                    if (v === '(') {
+                        if (prev && prev.type === 'word' && (JS_CONTROL.has(prev.value) || JS_SPACE_KEYWORD.has(prev.value))) sp();
+                        else if (prev && prev.type === 'punct' && (prev.value === '}' || prev.value === '=>')) sp();
+                        put('(');
+                        paren++;
+                        stack.push('paren');
+                        continue;
+                    }
+                    if (v === ')') {
+                        paren = Math.max(0, paren - 1);
+                        if (stack.length && stack[stack.length - 1] === 'paren') stack.pop();
+                        if (!lineStart) buf = buf.replace(/[ \t]+$/, '');
+                        put(')');
+                        continue;
+                    }
+                    if (v === '[') {
+                        if (prev) {
+                            const isMember = (prev.type === 'word' && !JS_KW_SET.has(prev.value)) ||
+                                (prev.type === 'punct' && [')', ']'].indexOf(prev.value) >= 0);
+                            if (!isMember) sp();
+                        }
+                        put('[');
+                        stack.push('array');
+                        continue;
+                    }
+                    if (v === ']') {
+                        if (stack.length && stack[stack.length - 1] === 'array') stack.pop();
+                        if (!lineStart) buf = buf.replace(/[ \t]+$/, '');
+                        put(']');
+                        continue;
+                    }
+                    if (v === '.' || v === '?.') {
+                        if (!lineStart) buf = buf.replace(/[ \t]+$/, '');
+                        put(v);
+                        continue;
+                    }
+                    if (v === '++' || v === '--') { put(v); continue; }
+                    if (v === '...') { sp(); put('...'); continue; }
+                    if (v === '!') { sp(); put('!'); continue; }
+                    if (v === '~') { sp(); put('~'); continue; }
+                    if (v === '=>') { sp(); put('=>'); sp(); continue; }
+                    if (v === '?' && !(prev && prev.type === 'punct' && prev.value === '?')) { sp(); put('?'); sp(); continue; }
+                    if (v === '+' || v === '-') {
+                        const unary = !prev || (prev.type === 'punct' && JS_UNARY_PREV.has(prev.value)) ||
+                            (prev.type === 'word' && JS_SPACE_KEYWORD.has(prev.value));
+                        if (unary) { if (prev && prev.type === 'word') sp(); put(v); }
+                        else { sp(); put(v); sp(); }
+                        continue;
+                    }
+                    sp();
+                    put(v);
+                    sp();
+                    continue;
+                }
+
+                if (t.type === 'template' && t.value.indexOf('\n') >= 0) {
+                    const parts = t.value.split('\n');
+                    if (valueLike(prev)) sp();
+                    put(parts[0]);
+                    for (let q = 1; q < parts.length; q++) {
+                        lines.push(buf);
+                        buf = parts[q];
+                        lineStart = false;
+                    }
+                    continue;
+                }
+
+                if (t.type === 'word' && (t.value === 'case' || t.value === 'default') &&
+                    stack.length && stack[stack.length - 1] === 'switch') {
+                    endLine();
+                    if (caseOpen) { level = Math.max(0, level - 1); caseOpen = false; }
+                    buf = unit.repeat(level);
+                    lineStart = false;
+                    put(t.value);
+                    continue;
+                }
+
+                if (valueLike(prev)) sp();
+                put(t.value);
+            }
+            endLine();
+
+            while (lines.length && lines[lines.length - 1] === '') lines.pop();
+            return lines.join('\n');
+        }
+
+        /* ================= HTML / XML ================= */
+        const HTML_VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta',
+            'param', 'source', 'track', 'wbr', '!doctype']);
+        const HTML_INLINE = new Set(['a', 'abbr', 'b', 'bdi', 'bdo', 'br', 'button', 'cite', 'code', 'data', 'del',
+            'dfn', 'em', 'i', 'img', 'input', 'ins', 'kbd', 'label', 'mark', 'option', 'picture', 'q', 'rp', 'rt',
+            'ruby', 's', 'samp', 'select', 'small', 'source', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'var', 'wbr']);
+
+        function markupFindTagEnd(src, i) {
+            let q = null;
+            let j = i + 1;
+            while (j < src.length) {
+                const c = src[j];
+                if (q) { if (c === q) q = null; j++; continue; }
+                if (c === '"' || c === "'") { q = c; j++; continue; }
+                if (c === '>') return j;
+                j++;
+            }
+            return -1;
+        }
+
+        function normalizeTag(raw) {
+            let out = '';
+            let q = null;
+            let space = false;
+            let i = 0;
+            while (i < raw.length) {
+                const c = raw[i];
+                if (q) { out += c; if (c === q) q = null; i++; continue; }
+                if (c === '"' || c === "'") { q = c; out += c; space = false; i++; continue; }
+                if (/\s/.test(c)) { space = true; i++; continue; }
+                if (c === '>') {
+                    if (out.slice(-1) === ' ') out = out.slice(0, -1);
+                    out += '>';
+                    space = false;
+                    i++;
+                    continue;
+                }
+                if (c === '<') { out += '<'; space = false; i++; continue; }
+                if (c === '=') {
+                    out = out.replace(/ $/, '') + '=';
+                    space = false;
+                    i++;
+                    while (i < raw.length && /\s/.test(raw[i])) i++;
+                    continue;
+                }
+                if (space) {
+                    const last = out.slice(-1);
+                    if (last !== '<' && last !== '/' && last !== '=') out += ' ';
+                    space = false;
+                }
+                out += c;
+                i++;
+            }
+            return out;
+        }
+
+        function tokenizeMarkup(src, mode) {
+            const toks = [];
+            const n = src.length;
+            let i = 0;
+            while (i < n) {
+                if (src[i] !== '<') {
+                    let j = src.indexOf('<', i);
+                    if (j < 0) j = n;
+                    toks.push({ type: 'text', value: src.slice(i, j) });
+                    i = j;
+                    continue;
+                }
+                if (src.startsWith('<!--', i)) {
+                    let j = src.indexOf('-->', i);
+                    j = j < 0 ? n : j + 3;
+                    toks.push({ type: 'comment', value: src.slice(i, j) });
+                    i = j;
+                    continue;
+                }
+                if (src.startsWith('<![CDATA[', i)) {
+                    let j = src.indexOf(']]>', i);
+                    j = j < 0 ? n : j + 3;
+                    toks.push({ type: 'cdata', value: src.slice(i, j) });
+                    i = j;
+                    continue;
+                }
+                if (src.startsWith('<!', i)) {
+                    let j = src.indexOf('>', i);
+                    j = j < 0 ? n : j + 1;
+                    toks.push({ type: 'doctype', value: src.slice(i, j) });
+                    i = j;
+                    continue;
+                }
+                if (src.startsWith('<?', i)) {
+                    let j = src.indexOf('?>', i);
+                    j = j < 0 ? n : j + 2;
+                    toks.push({ type: 'pi', value: src.slice(i, j) });
+                    i = j;
+                    continue;
+                }
+                const j = markupFindTagEnd(src, i);
+                if (j < 0) {
+                    toks.push({ type: 'text', value: src.slice(i) });
+                    break;
+                }
+                const raw = src.slice(i, j + 1);
+                const close = raw.slice(0, 2) === '</';
+                const self = /\/>$/.test(raw);
+                const m = /^<\/?\s*([\w:.-]+)/.exec(raw);
+                const name = m ? m[1].toLowerCase() : '';
+                toks.push({ type: close ? 'close' : (self ? 'self' : 'open'), name: name, value: raw });
+                i = j + 1;
+
+                const lname = name;
+                if (mode === 'html' && !close && !self && ['script', 'style', 'pre', 'textarea'].indexOf(lname) >= 0) {
+                    const re = new RegExp('</\\s*' + lname + '\\s*>', 'i');
+                    const rest = src.slice(i);
+                    const mm = re.exec(rest);
+                    if (mm) {
+                        const end = mm.index;
+                        if (end > 0) toks.push({ type: 'rawtext', name: lname, value: rest.slice(0, end) });
+                        toks.push({ type: 'close', name: lname, value: rest.slice(end, end + mm[0].length) });
+                        i += end + mm[0].length;
+                    }
+                }
+            }
+            return toks;
+        }
+
+        function markupCommonIndent(rawLines) {
+            let base = -1;
+            for (let i = 0; i < rawLines.length; i++) {
+                if (!rawLines[i].trim()) continue;
+                const lead = /^[ \t]*/.exec(rawLines[i])[0].length;
+                if (base < 0 || lead < base) base = lead;
+            }
+            return base < 0 ? 0 : base;
+        }
+
+        function formatMarkup(src, unit, mode) {
+            const isHtml = mode === 'html';
+            const toks = tokenizeMarkup(src, mode);
+            const lines = [];
+            const frames = [];
+            let level = 0;
+            let buf = '';
+            let lineStart = true;
+            let pendingSpace = false;
+
+            function put(text) {
+                if (lineStart) { buf = unit.repeat(level); lineStart = false; }
+                buf += text;
+            }
+            function endLine() {
+                const s = buf.replace(/[ \t]+$/, '');
+                if (s && s.trim()) lines.push(s);
+                buf = '';
+                lineStart = true;
+                pendingSpace = false;
+            }
+            function spaceIfNeeded() {
+                if (!pendingSpace || lineStart) { pendingSpace = false; return; }
+                if (!/[ \t]$/.test(buf)) buf += ' ';
+                pendingSpace = false;
+            }
+            function appendText(txt) {
+                const norm = txt.replace(/\s+/g, ' ');
+                if (!norm) return;
+                if (!norm.trim()) {
+                    if (!lineStart && !/[ \t]$/.test(buf)) pendingSpace = true;
+                    return;
+                }
+                const leading = norm.charAt(0) === ' ';
+                const trailing = norm.charAt(norm.length - 1) === ' ';
+                const core = norm.trim();
+                if ((leading || pendingSpace) && !lineStart && !/[ \t]$/.test(buf)) buf += ' ';
+                pendingSpace = false;
+                put(core);
+                if (trailing) pendingSpace = true;
+            }
+
+            for (let k = 0; k < toks.length; k++) {
+                const t = toks[k];
+
+                if (t.type === 'text') { appendText(t.value); continue; }
+
+                if (t.type === 'comment') {
+                    endLine();
+                    const parts = t.value.replace(/\r/g, '').split('\n');
+                    if (parts.length === 1) {
+                        lines.push(unit.repeat(level) + t.value.trim());
+                    } else {
+                        for (let q = 0; q < parts.length; q++) {
+                            lines.push(q === 0 ? unit.repeat(level) + '<!--' : unit.repeat(level) + parts[q].replace(/^\s*<!--|-->\s*$/g, '').trim());
+                        }
+                    }
+                    continue;
+                }
+                if (t.type === 'doctype') { endLine(); lines.push(unit.repeat(level) + normalizeTag(t.value)); continue; }
+                if (t.type === 'pi') { endLine(); lines.push(unit.repeat(level) + t.value.trim()); continue; }
+                if (t.type === 'cdata') {
+                    endLine();
+                    const inner = t.value.slice(9, t.value.length - 3).replace(/^\n+|\n+$/g, '');
+                    const rawLines = inner.split('\n');
+                    const base = markupCommonIndent(rawLines);
+                    lines.push(unit.repeat(level) + '<![CDATA[');
+                    for (let q = 0; q < rawLines.length; q++) {
+                        lines.push(rawLines[q].trim() ? unit.repeat(level + 1) + rawLines[q].slice(base) : '');
+                    }
+                    lines.push(unit.repeat(level) + ']]>');
+                    continue;
+                }
+                if (t.type === 'rawtext') {
+                    const raw = t.value.replace(/^\n+|\n+$/g, '');
+                    if (!raw.trim()) continue;
+                    const rawLines = raw.split('\n');
+                    if (t.name === 'pre' || t.name === 'textarea') {
+                        for (let q = 0; q < rawLines.length; q++) lines.push(rawLines[q].replace(/[ \t]+$/, ''));
+                        continue;
+                    }
+                    const base = markupCommonIndent(rawLines);
+                    for (let q = 0; q < rawLines.length; q++) {
+                        const ln = rawLines[q];
+                        lines.push(ln.trim() ? unit.repeat(level) + ln.slice(base).replace(/[ \t]+$/, '') : '');
+                    }
+                    continue;
+                }
+
+                if (t.type === 'open' || t.type === 'self') {
+                    const name = t.name;
+                    const tag = normalizeTag(t.value);
+                    const isVoid = t.type === 'self' || (isHtml && HTML_VOID.has(name));
+                    const isInline = isHtml && HTML_INLINE.has(name);
+
+                    if (isVoid) {
+                        spaceIfNeeded();
+                        put(tag);
+                        continue;
+                    }
+                    if (isInline) {
+                        spaceIfNeeded();
+                        put(tag);
+                        frames.push({ name: name, inline: true, lineIndex: -1 });
+                        continue;
+                    }
+                    spaceIfNeeded();
+                    endLine();
+                    put(tag);
+                    endLine();
+                    frames.push({ name: name, inline: false, lineIndex: lines.length - 1 });
+                    level++;
+                    continue;
+                }
+
+                if (t.type === 'close') {
+                    const name = t.name;
+                    const tag = normalizeTag(t.value);
+                    let idx = -1;
+                    for (let q = frames.length - 1; q >= 0; q--) {
+                        if (frames[q].name === name) { idx = q; break; }
+                        if (!isHtml) break;
+                    }
+                    if (idx < 0) {
+                        if (!isHtml) {
+                            const open = frames.length ? frames[frames.length - 1].name : '（无）';
+                            throw fmtError('标签闭合不匹配：' + tag, '当前未闭合的标签是 <' + open + '>');
+                        }
+                        spaceIfNeeded();
+                        put(tag);
+                        continue;
+                    }
+                    while (frames.length > idx + 1) {
+                        if (!isHtml) throw fmtError('标签嵌套不匹配：' + tag, '请检查标签的开闭顺序');
+                        frames.pop();
+                    }
+                    const frame = frames.pop();
+                    if (frame.inline) { put(tag); continue; }
+
+                    level = Math.max(0, level - 1);
+                    const inner = lineStart ? '' : buf.replace(/[ \t]+$/, '');
+                    buf = '';
+                    lineStart = true;
+                    pendingSpace = false;
+
+                    const openLine = frame.lineIndex >= 0 ? lines[frame.lineIndex] : '';
+                    const innerTrim = inner.trim();
+                    if (innerTrim && lines.length - 1 === frame.lineIndex &&
+                        (openLine.length + innerTrim.length + tag.length) <= 118) {
+                        lines[frame.lineIndex] = openLine + innerTrim + tag;
+                    } else {
+                        if (innerTrim) lines.push(unit.repeat(level + 1) + innerTrim);
+                        lines.push(unit.repeat(level) + tag);
+                    }
+                    continue;
+                }
+            }
+            endLine();
+            if (!isHtml && frames.length) {
+                throw fmtError('标签没有闭合：<' + frames[frames.length - 1].name + '>', '请检查是否遗漏了结束标签');
+            }
+
+            while (lines.length && lines[lines.length - 1] === '') lines.pop();
+            return lines.join('\n');
+        }
+
+        /* ================= CSS ================= */
+        function cssNormValue(s) {
+            let out = s.replace(/\s+/g, ' ').trim();
+            out = out.replace(/\s*,\s*/g, ', ');
+            out = out.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
+            out = out.replace(/\s*!\s*important/gi, ' !important');
+            return out;
+        }
+
+        function cssNormDecl(s) {
+            const idx = s.indexOf(':');
+            if (idx < 0) return cssNormValue(s);
+            const prop = s.slice(0, idx).trim();
+            const val = cssNormValue(s.slice(idx + 1));
+            return prop + ': ' + val;
+        }
+
+        function cssNormSel(s) {
+            let out = s.replace(/\s+/g, ' ').trim();
+            out = out.replace(/\s*,\s*/g, ', ');
+            out = out.replace(/\s*([>+~])\s*/g, ' $1 ');
+            out = out.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
+            out = out.replace(/\(\s*([\w-]+)\s*:/g, '($1: ');
+            return out.replace(/\s+/g, ' ').trim();
+        }
+
+        function cssBlockKind(sel) {
+            const s = sel.trim().toLowerCase();
+            if (/^@(-\w+-)?keyframes\b/.test(s)) return 'keyframes';
+            if (/^@(media|supports|document|layer|container|scope)\b/.test(s)) return 'group';
+            return 'rule';
+        }
+
+        function formatCss(src, unit) {
+            const lines = [];
+            const stack = [];
+            let level = 0;
+            let buf = '';
+            let i = 0;
+            const n = src.length;
+
+            function flushStatement(force, atLevel) {
+                const s = buf.trim();
+                buf = '';
+                if (!s) return;
+                const kind = stack.length ? stack[stack.length - 1].kind : 'top';
+                const lv = typeof atLevel === 'number' ? atLevel : level;
+                let text;
+                if (kind === 'rule' || kind === 'keyframes') text = cssNormDecl(s);
+                else if (kind === 'keyframe') text = cssNormDecl(s);
+                else text = cssNormValue(s);
+                lines.push(unit.repeat(lv) + text + (force ? ';' : ''));
+            }
+
+            while (i < n) {
+                const c = src[i];
+                if (c === '/' && src[i + 1] === '*') {
+                    let j = src.indexOf('*/', i + 2);
+                    j = j < 0 ? n : j + 2;
+                    const cmt = src.slice(i, j).replace(/\s+/g, ' ');
+                    if (buf.trim()) { flushStatement(true); }
+                    lines.push(unit.repeat(level) + cmt.trim());
+                    i = j;
+                    continue;
+                }
+                if (c === '"' || c === "'") {
+                    let j = i + 1;
+                    while (j < n) {
+                        if (src[j] === '\\') { j += 2; continue; }
+                        if (src[j] === c) { j++; break; }
+                        j++;
+                    }
+                    buf += src.slice(i, j);
+                    i = j;
+                    continue;
+                }
+                if (c === '{') {
+                    const sel = buf.trim();
+                    buf = '';
+                    if (!sel) throw fmtError('存在多余的花括号 “{”', '花括号前缺少选择器');
+                    const kind = cssBlockKind(sel);
+                    lines.push(unit.repeat(level) + cssNormSel(sel) + ' {');
+                    stack.push({ kind: kind, lineIndex: lines.length - 1 });
+                    level++;
+                    i++;
+                    continue;
+                }
+                if (c === '}') {
+                    flushStatement(true, level);
+                    const entry = stack.pop() || { lineIndex: -1, kind: 'top' };
+                    level = Math.max(0, level - 1);
+                    if (entry.lineIndex >= 0 && lines.length - 1 === entry.lineIndex) {
+                        lines[entry.lineIndex] = lines[entry.lineIndex].replace(/ \{$/, ' {}');
+                    } else {
+                        lines.push(unit.repeat(level) + '}');
+                    }
+                    i++;
+                    continue;
+                }
+                if (c === ';') {
+                    flushStatement(true);
+                    i++;
+                    continue;
+                }
+                if (c === '\n' || c === '\r' || c === '\t' || c === ' ') {
+                    if (buf && !/[ \t]$/.test(buf)) buf += ' ';
+                    i++;
+                    continue;
+                }
+                buf += c;
+                i++;
+            }
+            flushStatement(false);
+            if (stack.length) throw fmtError('花括号没有闭合：缺少 ' + stack.length + ' 个 “}”', '请检查 CSS 规则是否完整闭合');
+
+            while (lines.length && lines[lines.length - 1] === '') lines.pop();
+            return lines.join('\n');
+        }
+
+        /* ================= SQL ================= */
+        const SQL_KEYWORDS = new Set(['SELECT', 'FROM', 'WHERE', 'GROUP', 'BY', 'ORDER', 'HAVING', 'LIMIT', 'OFFSET',
+            'UNION', 'ALL', 'DISTINCT', 'AS', 'AND', 'OR', 'NOT', 'NULL', 'IS', 'IN', 'LIKE', 'BETWEEN', 'ON',
+            'JOIN', 'LEFT', 'RIGHT', 'INNER', 'OUTER', 'FULL', 'CROSS', 'INSERT', 'INTO', 'VALUES', 'UPDATE',
+            'SET', 'DELETE', 'CREATE', 'TABLE', 'ALTER', 'DROP', 'INDEX', 'VIEW', 'PRIMARY', 'KEY', 'FOREIGN',
+            'REFERENCES', 'DEFAULT', 'AUTO_INCREMENT', 'ASC', 'DESC', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END',
+            'EXISTS', 'USING', 'RETURNING', 'IF', 'ADD', 'COLUMN', 'CONSTRAINT', 'UNIQUE', 'TRUE', 'FALSE',
+            'COUNT', 'SUM', 'AVG', 'MAX', 'MIN', 'COALESCE', 'IFNULL', 'CAST']);
+
+        const SQL_CLAUSE = new Set(['SELECT', 'FROM', 'WHERE', 'GROUP', 'ORDER', 'HAVING', 'LIMIT', 'OFFSET',
+            'UNION', 'VALUES', 'SET', 'INSERT', 'UPDATE', 'DELETE', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'OUTER',
+            'FULL', 'CROSS', 'ON', 'AND', 'OR']);
+        const SQL_HEAD = new Set(['LEFT', 'RIGHT', 'INNER', 'OUTER', 'FULL', 'CROSS', 'GROUP', 'ORDER', 'UNION',
+            'INSERT', 'DELETE', 'UPDATE']);
+        const SQL_INDENT_CLAUSE = new Set(['ON', 'AND', 'OR']);
+        const SQL_FUNCS = new Set(['COUNT', 'SUM', 'AVG', 'MAX', 'MIN', 'COALESCE', 'IFNULL', 'CONCAT', 'ROUND',
+            'LENGTH', 'NOW', 'DATE', 'CAST', 'SUBSTR', 'SUBSTRING', 'ABS', 'UPPER', 'LOWER']);
+
+        function tokenizeSql(src) {
+            const toks = [];
+            let i = 0;
+            const n = src.length;
+            while (i < n) {
+                const c = src[i];
+                if (c === '\n' || c === '\r' || c === ' ' || c === '\t') { i++; continue; }
+                if (c === '-' && src[i + 1] === '-') {
+                    let j = src.indexOf('\n', i);
+                    if (j < 0) j = n;
+                    toks.push({ type: 'comment', value: src.slice(i, j) });
+                    i = j;
+                    continue;
+                }
+                if (c === '/' && src[i + 1] === '*') {
+                    let j = src.indexOf('*/', i + 2);
+                    j = j < 0 ? n : j + 2;
+                    toks.push({ type: 'comment', value: src.slice(i, j) });
+                    i = j;
+                    continue;
+                }
+                if (c === "'" || c === '"' || c === '`') {
+                    let j = i + 1;
+                    while (j < n) {
+                        if (src[j] === c) {
+                            if (src[j + 1] === c) { j += 2; continue; }
+                            j++;
+                            break;
+                        }
+                        j++;
+                    }
+                    toks.push({ type: 'string', value: src.slice(i, j) });
+                    i = j;
+                    continue;
+                }
+                if (c >= '0' && c <= '9') {
+                    const m = /^\d+(?:\.\d+)?/.exec(src.slice(i, i + 40));
+                    toks.push({ type: 'number', value: m[0] });
+                    i += m[0].length;
+                    continue;
+                }
+                const wm = /^[\w$@#]+/.exec(src.slice(i, i + 120));
+                if (wm) {
+                    toks.push({ type: 'word', value: wm[0] });
+                    i += wm[0].length;
+                    continue;
+                }
+                const two = src.slice(i, i + 2);
+                if (['<=', '>=', '<>', '!=', '||', '::'].indexOf(two) >= 0) {
+                    toks.push({ type: 'op', value: two });
+                    i += 2;
+                    continue;
+                }
+                toks.push({ type: 'op', value: c });
+                i++;
+            }
+            return toks;
+        }
+
+        function formatSql(src, unit) {
+            const toks = tokenizeSql(src);
+            const lines = [];
+            let buf = '';
+            let depth = 0;
+
+            function endLine() {
+                const s = buf.replace(/[ \t]+$/, '');
+                if (s && s.trim()) lines.push(s);
+                buf = '';
+            }
+            function add(text, wantSpace) {
+                if (buf === '') { buf = unit.repeat(0); wantSpace = false; }
+                const last = buf.slice(-1);
+                if (wantSpace && last !== ' ' && last !== '(' && last !== '.') buf += ' ';
+                buf += text;
+            }
+            function addOp(v) {
+                if (buf === '') buf = '';
+                buf = buf.replace(/[ \t]+$/, '');
+                buf += ' ' + v + ' ';
+            }
+
+            let prev = null;
+            for (let k = 0; k < toks.length; k++) {
+                const t = toks[k];
+                const next = toks[k + 1];
+
+                if (t.type === 'comment') {
+                    if (t.value.slice(0, 2) === '--') {
+                        endLine();
+                        buf = t.value.trim();
+                        endLine();
+                    } else {
+                        add(t.value.replace(/\s+/g, ' '), true);
+                    }
+                    prev = t;
+                    continue;
+                }
+
+                if (t.type === 'word') {
+                    const up = t.value.toUpperCase();
+                    const isKw = SQL_KEYWORDS.has(up);
+                    const prevWord = prev && prev.type === 'word' ? prev.value.toUpperCase() : '';
+
+                    if (depth === 0 && SQL_CLAUSE.has(up) && buf.trim() !== '') {
+                        if (SQL_HEAD.has(prevWord)) {
+                            add(up, true);
+                            prev = t;
+                            continue;
+                        }
+                        endLine();
+                        if (SQL_INDENT_CLAUSE.has(up)) {
+                            buf = unit.repeat(1) + up;
+                            prev = t;
+                            continue;
+                        }
+                    }
+                    add(isKw ? up : t.value, true);
+                    prev = t;
+                    continue;
+                }
+
+                if (t.type === 'string' || t.type === 'number') {
+                    add(t.value, true);
+                    prev = t;
+                    continue;
+                }
+
+                if (t.type === 'op') {
+                    const v = t.value;
+                    if (v === '(') {
+                        const prevWord = prev && prev.type === 'word' ? prev.value.toUpperCase() : '';
+                        const tight = prev && prev.type === 'word' && (SQL_FUNCS.has(prevWord) || !SQL_KEYWORDS.has(prevWord));
+                        add('(', !tight);
+                        depth++;
+                    } else if (v === ')') {
+                        buf = buf.replace(/[ \t]+$/, '');
+                        add(')', false);
+                        depth = Math.max(0, depth - 1);
+                    } else if (v === ',') {
+                        buf = buf.replace(/[ \t]+$/, '');
+                        add(',', false);
+                    } else if (v === ';') {
+                        buf = buf.replace(/[ \t]+$/, '');
+                        add(';', false);
+                        endLine();
+                        depth = 0;
+                    } else if (v === '.') {
+                        buf = buf.replace(/[ \t]+$/, '');
+                        add('.', false);
+                    } else if (v === '*') {
+                        const before = prev && prev.type === 'op' && (prev.value === '(' || prev.value === ',');
+                        if (before) add('*', false);
+                        else add('*', true);
+                    } else {
+                        addOp(v);
+                    }
+                    prev = t;
+                    continue;
+                }
+
+                add(t.value, true);
+                prev = t;
+            }
+            endLine();
+
+            while (lines.length && lines[lines.length - 1] === '') lines.pop();
+            return lines.join('\n');
+        }
+
+        /* ================= 语法高亮 ================= */
+        function hlSpan(cls, text) {
+            return '<span class="' + cls + '">' + esc(text) + '</span>';
+        }
+
+        function highlightJs(code) {
+            const toks = tokenizeJs(code);
+            let out = '';
+            let prevEnd = 0;
+            for (let k = 0; k < toks.length; k++) {
+                const t = toks[k];
+                if (t.start > prevEnd) out += esc(code.slice(prevEnd, t.start));
+                if (t.type === 'comment') out += hlSpan('tk-cmt', t.value);
+                else if (t.type === 'string' || t.type === 'template' || t.type === 'regex') out += hlSpan('tk-str', t.value);
+                else if (t.type === 'number') out += hlSpan('tk-num', t.value);
+                else if (t.type === 'word') {
+                    if (JS_KW_SET.has(t.value)) out += hlSpan('tk-kw', t.value);
+                    else if (toks[k + 1] && toks[k + 1].value === '(') out += hlSpan('tk-fn', t.value);
+                    else out += hlSpan('tk-var', t.value);
+                } else if (t.type === 'punct') {
+                    out += /^[{}()[\];,.]+$/.test(t.value) ? hlSpan('tk-punc', t.value) : hlSpan('tk-op', t.value);
+                } else {
+                    out += esc(t.value);
+                }
+                prevEnd = t.end;
+            }
+            if (prevEnd < code.length) out += esc(code.slice(prevEnd));
+            return out;
+        }
+
+        function highlightCss(code) {
+            const re = /(\/\*[\s\S]*?\*\/)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(@[\w-]+)|(#[0-9a-fA-F]{3,8}\b)|(-?\d*\.?\d+(?:%|[a-zA-Z]+)?)|([A-Za-z-][\w-]*)|([{}();:,>+~*!])/g;
+            let out = '';
+            let last = 0;
+            let m;
+            while ((m = re.exec(code))) {
+                if (m.index > last) out += esc(code.slice(last, m.index));
+                if (m[1]) out += hlSpan('tk-cmt', m[1]);
+                else if (m[2]) out += hlSpan('tk-str', m[2]);
+                else if (m[3]) out += hlSpan('tk-kw', m[3]);
+                else if (m[4]) out += hlSpan('tk-num', m[4]);
+                else if (m[5]) out += hlSpan('tk-num', m[5]);
+                else if (m[6]) {
+                    let ls = code.lastIndexOf('\n', m.index - 1) + 1;
+                    let lineStartOnly = /^[ \t]*$/.test(code.slice(ls, m.index));
+                    let j = re.lastIndex;
+                    while (j < code.length && (code[j] === ' ' || code[j] === '\t')) j++;
+                    const isProp = lineStartOnly && code[j] === ':' && code[j + 1] === ' ';
+                    out += isProp ? hlSpan('tk-attr', m[6]) : esc(m[6]);
+                } else {
+                    out += hlSpan('tk-punc', m[7]);
+                }
+                last = re.lastIndex;
+            }
+            if (last < code.length) out += esc(code.slice(last));
+            return out;
+        }
+
+        function highlightTag(raw) {
+            let out = '';
+            let i = 0;
+            const n = raw.length;
+            let open = '<';
+            if (raw.slice(0, 2) === '<?') { open = '<?'; i = 2; }
+            else if (raw.slice(0, 2) === '</') { open = '</'; i = 2; }
+            else if (raw.slice(0, 2) === '<!') { open = '<!'; i = 2; }
+            else { i = 1; }
+            out += hlSpan('tk-punc', open);
+            let first = true;
+            while (i < n) {
+                const ch = raw[i];
+                if (/\s/.test(ch)) {
+                    let j = i;
+                    while (j < n && /\s/.test(raw[j])) j++;
+                    out += esc(raw.slice(i, j));
+                    i = j;
+                    continue;
+                }
+                if (ch === '?' && raw[i + 1] === '>') { out += hlSpan('tk-punc', '?>'); i += 2; continue; }
+                if (ch === '/' && raw[i + 1] === '>') { out += hlSpan('tk-punc', '/>'); i += 2; continue; }
+                if (ch === '>') { out += hlSpan('tk-punc', '>'); i++; continue; }
+                if (ch === '=') { out += hlSpan('tk-op', '='); i++; continue; }
+                if (ch === '"' || ch === "'") {
+                    let j = raw.indexOf(ch, i + 1);
+                    j = j < 0 ? n : j + 1;
+                    out += hlSpan('tk-str', raw.slice(i, j));
+                    i = j;
+                    continue;
+                }
+                let j = i;
+                while (j < n && !/[\s=>\/?]/.test(raw[j])) j++;
+                const word = raw.slice(i, j);
+                if (!word) { out += esc(raw[i]); i++; continue; }
+                out += '<span class="' + (first ? 'tk-tag' : 'tk-attr') + '">' + esc(word) + '</span>';
+                first = false;
+                i = j;
+            }
+            return out;
+        }
+
+        function highlightMarkup(code) {
+            let out = '';
+            let i = 0;
+            const n = code.length;
+            while (i < n) {
+                if (code[i] !== '<') {
+                    let j = code.indexOf('<', i);
+                    if (j < 0) j = n;
+                    out += esc(code.slice(i, j));
+                    i = j;
+                    continue;
+                }
+                if (code.slice(i, i + 4) === '<!--') {
+                    let j = code.indexOf('-->', i);
+                    j = j < 0 ? n : j + 3;
+                    out += hlSpan('tk-cmt', code.slice(i, j));
+                    i = j;
+                    continue;
+                }
+                if (code.slice(i, i + 9) === '<![CDATA[') {
+                    let j = code.indexOf(']]>', i);
+                    j = j < 0 ? n : j + 3;
+                    out += hlSpan('tk-cmt', code.slice(i, j));
+                    i = j;
+                    continue;
+                }
+                const j = markupFindTagEnd(code, i);
+                if (j < 0) { out += esc(code.slice(i)); break; }
+                out += highlightTag(code.slice(i, j + 1));
+                i = j + 1;
+            }
+            return out;
+        }
+
+        function highlightSql(code) {
+            const re = /(--[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^']|'')*'|"[^"]*"|`[^`]*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][\w$]*)|([(),;.*=<>!+\-\/%|]+)|(\s+)/g;
+            let out = '';
+            let last = 0;
+            let m;
+            while ((m = re.exec(code))) {
+                if (m.index > last) out += esc(code.slice(last, m.index));
+                if (m[1]) out += hlSpan('tk-cmt', m[1]);
+                else if (m[2]) out += hlSpan('tk-str', m[2]);
+                else if (m[3]) out += hlSpan('tk-num', m[3]);
+                else if (m[4]) {
+                    const up = m[4].toUpperCase();
+                    let j = re.lastIndex;
+                    while (j < code.length && code[j] === ' ') j++;
+                    if (code[j] === '(') out += hlSpan('tk-fn', m[4]);
+                    else if (SQL_KEYWORDS.has(up)) out += hlSpan('tk-kw', m[4]);
+                    else out += esc(m[4]);
+                } else if (m[5]) out += hlSpan('tk-punc', m[5]);
+                else out += esc(m[6]);
+                last = re.lastIndex;
+            }
+            if (last < code.length) out += esc(code.slice(last));
+            return out;
+        }
+
+        function highlightCode(lang, code) {
+            try {
+                if (lang === 'js') return highlightJs(code);
+                if (lang === 'css') return highlightCss(code);
+                if (lang === 'html' || lang === 'xml') return highlightMarkup(code);
+                if (lang === 'sql') return highlightSql(code);
+            } catch (e) {
+                /* 高亮失败时回退为纯文本 */
+            }
+            return esc(code);
+        }
+
+        /* ---------- 初始化 ---------- */
+        syncGutter();
+        updateInputStat();
+        setLang('js', false);
+    </script>
+</body>
+</html>

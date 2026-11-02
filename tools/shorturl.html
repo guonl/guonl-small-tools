@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>短链接还原 - 工具大全</title>
+    <title>短链接打开 - 工具大全</title>
+    <meta name="description" content="短链接打开 - 工具大全，纯前端本地运行的开发者小工具。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
             background: #f5f7fa;
             min-height: 100vh;
         }
@@ -22,7 +24,7 @@
         .header a { color: white; text-decoration: none; font-size: 1.2rem; }
         .header h1 { font-size: 1.3rem; font-weight: 500; }
         .container {
-            max-width: 900px;
+            max-width: 1000px;
             margin: 30px auto;
             padding: 0 20px;
         }
@@ -120,17 +122,19 @@
             transition: all 0.2s;
         }
         .preset-tag:hover { background: #dbeafe; }
+        .error-text { color: #dc2626; }
     </style>
+    <link rel="stylesheet" href="../assets/common.css">
 </head>
 <body>
     <div class="header">
-        <a href="../home.html">← 返回</a>
-        <h1>短链接还原</h1>
+        <a href="../index.html">← 返回</a>
+        <h1>短链接打开</h1>
     </div>
     <div class="container">
         <div class="tool-box">
             <div class="hint">
-                ⚠️ 由于浏览器安全限制（CORS），此工具通过在新标签页打开短链接，然后获取最终跳转地址来还原。
+                浏览器出于安全限制无法直接读取短链接跳转后的地址。本工具会校验链接并引导你在新标签页查看真实网址。
             </div>
 
             <div class="input-group">
@@ -139,7 +143,7 @@
             </div>
 
             <div class="btn-group">
-                <button class="btn btn-primary" onclick="expandUrl()">还原链接</button>
+                <button class="btn btn-primary" onclick="expandUrl()">检查链接</button>
                 <button class="btn btn-secondary" onclick="clearAll()">清空</button>
             </div>
 
@@ -151,7 +155,7 @@
             </div>
 
             <div class="btn-group">
-                <button class="btn btn-secondary" onclick="copyResult()">复制链接</button>
+                <button class="btn btn-secondary" onclick="copyResult(this)">复制链接</button>
                 <button class="btn btn-secondary" onclick="openLink()">打开链接</button>
             </div>
 
@@ -173,22 +177,46 @@
         let currentUrl = '';
 
         function expandUrl() {
-            const url = document.getElementById('shortUrl').value.trim();
+            const input = document.getElementById('shortUrl').value.trim();
             const result = document.getElementById('result');
 
-            if (!url) {
+            if (!input) {
                 result.innerHTML = '<span style="color:#999;">请输入短链接</span>';
                 return;
             }
 
-            // 由于 CORS 限制，我们无法直接获取重定向后的 URL
-            // 方案：通过打开新窗口，然后提示用户复制地址栏中的 URL
-            currentUrl = url;
+            let parsed;
+            try {
+                parsed = new URL(input);
+            } catch (e) {
+                result.innerHTML = '<span class="error-text">链接格式不正确，请包含 http:// 或 https://</span>';
+                return;
+            }
+            if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+                result.innerHTML = '<span class="error-text">仅支持 http/https 链接</span>';
+                return;
+            }
+
+            currentUrl = parsed.href;
+            const safeUrl = escapeAttr(currentUrl);
             result.innerHTML = `
-                <p>由于浏览器安全限制，无法直接获取重定向地址。</p>
-                <p style="margin-top:10px;">请点击"打开链接"按钮，在新页面加载后查看地址栏中的真实 URL。</p>
-                <p style="margin-top:10px; color:#667eea;">您输入的短链接：<a href="${url}" target="_blank">${url}</a></p>
+                <p>请点击下方按钮打开链接，浏览器会在新标签页中完成跳转。</p>
+                <p style="margin-top:8px;">跳转完成后，从地址栏复制真实网址即可。</p>
+                <p style="margin-top:12px; color:#667eea; word-break:break-all;">
+                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(currentUrl)}</a>
+                </p>
+                <button class="btn btn-primary" style="margin-top:12px;" onclick="openLink()">打开并查看真实地址</button>
             `;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function escapeAttr(text) {
+            return escapeHtml(text).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         function clearAll() {
@@ -197,15 +225,10 @@
             currentUrl = '';
         }
 
-        function copyResult() {
-            const text = document.getElementById('shortUrl').value;
+        function copyResult(btn) {
+            const text = document.getElementById('shortUrl').value.trim();
             if (!text) return;
-            navigator.clipboard.writeText(text).then(() => {
-                const btn = event.target;
-                const oldText = btn.textContent;
-                btn.textContent = '已复制!';
-                setTimeout(() => btn.textContent = oldText, 1500);
-            });
+            copyText(text, btn);
         }
 
         function openLink() {
@@ -220,5 +243,6 @@
             document.getElementById('shortUrl').focus();
         }
     </script>
+    <script src="../assets/common.js"></script>
 </body>
 </html>
