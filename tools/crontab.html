@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crontab 表达式解析 - 工具大全</title>
+    <meta name="description" content="在线 Crontab 表达式解析工具，支持 Linux 5 位与 Spring 6 位 cron，实时校验、中文解释并列出未来 10 次执行时间。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+    <link rel="stylesheet" href="../assets/common.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px 20px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .header a { color: #fff; text-decoration: none; font-size: 1.2rem; line-height: 1; opacity: .9; }
+        .header a:hover { opacity: 1; }
+        .header h1 { font-size: 1.2rem; font-weight: 500; }
+        .header .sub { margin-left: auto; font-size: .8rem; opacity: .82; }
+
+        .container {
+            max-width: 1120px;
+            margin: 18px auto 32px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+            gap: 14px;
+            align-items: start;
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid #e8ecf1;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+            overflow: hidden;
+        }
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 16px;
+            border-bottom: 1px solid #eef1f6;
+            background: #fcfdff;
+        }
+        .panel-head h2 { font-size: .9rem; font-weight: 600; color: #374151; }
+        .stat { font-size: .74rem; color: #98a2b3; }
+        .panel-body { padding: 16px; }
+
+        .type-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+        .type-tab {
+            padding: 7px 15px;
+            border: 1px solid #e4e9f0;
+            border-radius: 8px;
+            background: #fbfcfe;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: .83rem;
+            cursor: pointer;
+            transition: all .18s;
+        }
+        .type-tab:hover { border-color: #c3ccf5; color: #4c51bf; }
+        .type-tab.active { border-color: #667eea; background: #eef2ff; color: #4c51bf; font-weight: 600; }
+
+        .expr-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #e4e9f0;
+            border-radius: 11px;
+            background: #fbfcfe;
+            color: #111827;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 1.08rem;
+            letter-spacing: .06em;
+            outline: none;
+            transition: border-color .18s, box-shadow .18s, background .18s;
+        }
+        .expr-input:focus { border-color: #8b9bf0; background: #fff; box-shadow: 0 0 0 3px rgba(102,126,234,.14); }
+        .expr-input.error { border-color: #f1a3a3; box-shadow: 0 0 0 3px rgba(239,68,68,.1); }
+
+        .expr-legend {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            font-size: .7rem;
+            color: #9aa4b2;
+            flex-wrap: wrap;
+        }
+        .expr-legend span { min-width: 0; }
+
+        .err { min-height: 20px; margin-top: 8px; font-size: .78rem; color: #dc2626; }
+
+        .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .chip {
+            padding: 5px 12px;
+            border: 1px solid #e4e9f0;
+            border-radius: 20px;
+            background: #fbfcfe;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: .78rem;
+            cursor: pointer;
+            transition: all .18s;
+        }
+        .chip:hover { border-color: #c3ccf5; background: #f3f6ff; color: #4c51bf; }
+
+        .explain {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .explain-line { display: flex; gap: 10px; align-items: baseline; }
+        .explain-line .k {
+            flex: 0 0 52px;
+            font-size: .78rem;
+            color: #98a2b3;
+        }
+        .explain-line .v { font-size: .88rem; color: #263041; line-height: 1.6; word-break: break-word; }
+        .summary {
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #eef2ff, #f7f4ff);
+            border: 1px solid #e4e8fb;
+            color: #3730a3;
+            font-size: .88rem;
+            line-height: 1.65;
+        }
+
+        .field-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: .82rem; }
+        .field-table th,
+        .field-table td { padding: 8px 10px; border-bottom: 1px solid #f1f4f8; text-align: left; vertical-align: top; }
+        .field-table th { color: #98a2b3; font-weight: 500; font-size: .74rem; background: #fbfcfe; }
+        .field-table th:first-child,
+        .field-table td:first-child { color: #6b7280; white-space: nowrap; width: 64px; }
+        .field-table th:nth-child(2),
+        .field-table td:nth-child(2) { white-space: nowrap; width: 96px; }
+        .field-table td.mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            color: #111827;
+            word-break: break-all;
+        }
+
+        .run-list { display: flex; flex-direction: column; }
+        .run {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            border-bottom: 1px solid #f3f5f9;
+        }
+        .run:last-child { border-bottom: none; }
+        .run .no {
+            flex: 0 0 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: #eef2ff;
+            color: #4c51bf;
+            font-size: .72rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-variant-numeric: tabular-nums;
+        }
+        .run .when {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: .86rem;
+            color: #111827;
+            font-variant-numeric: tabular-nums;
+        }
+        .run .rel { margin-left: auto; font-size: .74rem; color: #98a2b3; white-space: nowrap; }
+        .empty {
+            padding: 28px 16px;
+            text-align: center;
+            color: #9aa4b2;
+            font-size: .84rem;
+        }
+
+        .tips { font-size: .78rem; color: #6b7280; line-height: 1.75; }
+        .tips code {
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: #f1f4f9;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: .76rem;
+            color: #4c51bf;
+        }
+        .tips p + p { margin-top: 6px; }
+
+        @media (max-width: 900px) {
+            .container { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 640px) {
+            .header .sub { display: none; }
+            .container { padding: 0 12px; margin: 14px auto 24px; }
+            .panel-body { padding: 13px; }
+            .expr-input { font-size: .96rem; }
+            .run { padding: 10px 13px; gap: 9px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../index.html" aria-label="返回首页">←</a>
+        <h1>Crontab 表达式解析</h1>
+        <span class="sub">Linux 5 位 / Spring 6 位 · 未来 10 次执行时间</span>
+    </div>
+
+    <div class="container">
+        <div style="display:flex;flex-direction:column;gap:14px;min-width:0;">
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>表达式</h2>
+                    <span class="stat" id="nowText"></span>
+                </div>
+                <div class="panel-body">
+                    <div class="type-tabs" id="typeTabs">
+                        <button class="type-tab active" data-fields="5">Linux（分 时 日 月 周）</button>
+                        <button class="type-tab" data-fields="6">Spring（秒 分 时 日 月 周）</button>
+                    </div>
+                    <input class="expr-input" id="exprInput" spellcheck="false" autocomplete="off" value="0 */12 * * *">
+                    <div class="expr-legend" id="legend"></div>
+                    <div class="err" id="errText"></div>
+                    <div class="presets" id="presets"></div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>表达式说明</h2>
+                    <span class="stat">按本地时区计算</span>
+                </div>
+                <div class="panel-body">
+                    <div class="explain" id="explain"></div>
+                    <table class="field-table" id="fieldTable"></table>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head"><h2>支持的语法</h2></div>
+                <div class="panel-body tips">
+                    <p><code>*</code> 任意值 · <code>,</code> 列表 · <code>-</code> 范围 · <code>/n</code> 步长，例如 <code>*/5</code>、<code>1-30/2</code>。</p>
+                    <p>月份可写 <code>JAN–DEC</code>，星期可写 <code>SUN–SAT</code>；星期 0 与 7 都表示周日。</p>
+                    <p><code>?</code> 视为不限制。日与周同时限定时，按 Linux 惯例采用“或”的关系。</p>
+                    <p>暂不支持 Quartz 的 <code>L</code>、<code>W</code>、<code>#</code> 扩展写法。</p>
+                </div>
+            </section>
+        </div>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>接下来 10 次执行时间</h2>
+                <span class="stat" id="runStat"></span>
+            </div>
+            <div id="runList"></div>
+        </section>
+    </div>
+
+    <script src="../assets/common.js"></script>
+    <script>
+        var MONTH_NAMES = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
+        var DOW_NAMES = { SUN: 0, MON: 1, TUE: 2, WED: 3, THU: 4, FRI: 5, SAT: 6 };
+        var WEEK_LABELS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+        var state = { fields: 5 };
+
+        var el = {
+            input: document.getElementById('exprInput'),
+            legend: document.getElementById('legend'),
+            err: document.getElementById('errText'),
+            presets: document.getElementById('presets'),
+            explain: document.getElementById('explain'),
+            fieldTable: document.getElementById('fieldTable'),
+            runs: document.getElementById('runList'),
+            runStat: document.getElementById('runStat'),
+            nowText: document.getElementById('nowText'),
+            typeTabs: document.getElementById('typeTabs')
+        };
+
+        var PRESETS = [
+            { label: '每分钟', v: '* * * * *' },
+            { label: '每 5 分钟', v: '*/5 * * * *' },
+            { label: '每小时整点', v: '0 * * * *' },
+            { label: '每天零点', v: '0 0 * * *' },
+            { label: '工作日 9:30', v: '30 9 * * 1-5' },
+            { label: '每周一 9 点', v: '0 9 * * 1' },
+            { label: '每月 1 号', v: '0 0 1 * *' },
+            { label: '每年 1 月 1 日', v: '0 0 1 1 *' }
+        ];
+
+        function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+        function nameToNumber(token, names, fallback) {
+            var upper = token.toUpperCase();
+            if (names && names[upper] !== undefined) return names[upper];
+            var n = Number(token);
+            if (!isFinite(n)) return NaN;
+            return n;
+        }
+
+        function parseField(raw, min, max, names, label) {
+            var text = String(raw).trim();
+            if (!text) throw new Error(label + '不能为空');
+            if (text === '*' || text === '?') {
+                var allList = [];
+                for (var v = min; v <= max; v++) allList.push(v);
+                return { values: rangeSet(min, max), list: allList, all: true, step: 0, text: text };
+            }
+
+            var values = {};
+            var all = false;
+            var stepValue = 0;
+            var parts = text.split(',');
+
+            parts.forEach(function (part) {
+                part = part.trim();
+                if (!part) throw new Error(label + '存在空的列表项');
+
+                var rangePart = part;
+                var step = 1;
+                var slash = part.indexOf('/');
+                if (slash >= 0) {
+                    rangePart = part.slice(0, slash);
+                    var stepText = part.slice(slash + 1);
+                    if (!/^\d+$/.test(stepText)) throw new Error(label + '的步长「' + stepText + '」无效');
+                    step = Number(stepText);
+                    if (step <= 0) throw new Error(label + '的步长必须大于 0');
+                    stepValue = step;
+                }
+
+                var start;
+                var end;
+                if (rangePart === '*') {
+                    start = min;
+                    end = max;
+                } else if (rangePart.indexOf('-') > 0) {
+                    var pair = rangePart.split('-');
+                    if (pair.length !== 2) throw new Error(label + '的范围「' + rangePart + '」无效');
+                    start = nameToNumber(pair[0], names);
+                    end = nameToNumber(pair[1], names);
+                    if (isNaN(start) || isNaN(end)) throw new Error(label + '的范围「' + rangePart + '」无效');
+                } else {
+                    start = nameToNumber(rangePart, names);
+                    if (isNaN(start)) throw new Error(label + '的值「' + rangePart + '」无效');
+                    end = slash >= 0 ? max : start;
+                }
+
+                if (start < min || end > max || start > end) {
+                    throw new Error(label + '的值「' + part + '」需在 ' + min + '–' + max + ' 范围内');
+                }
+
+                for (var v = start; v <= end; v += step) {
+                    values[v] = true;
+                    if (step === 1 && start === min && end === max) all = true;
+                }
+            });
+
+            var list = Object.keys(values).map(Number).sort(function (a, b) { return a - b; });
+            if (!list.length) throw new Error(label + '没有有效取值');
+            return { values: values, list: list, all: all, step: stepValue, text: text };
+        }
+
+        function rangeSet(min, max) {
+            var out = {};
+            for (var i = min; i <= max; i++) out[i] = true;
+            return out;
+        }
+
+        function parseCron(expression, fieldCount) {
+            var parts = String(expression).trim().split(/\s+/).filter(Boolean);
+            if (parts.length !== fieldCount) {
+                throw new Error('需要 ' + fieldCount + ' 个字段，当前为 ' + parts.length + ' 个（用空格分隔，可点击下方示例）');
+            }
+
+            var offset = fieldCount === 6 ? 1 : 0;
+            var second;
+            if (fieldCount === 6) {
+                second = parseField(parts[0], 0, 59, null, '秒');
+            } else {
+                second = { values: { 0: true }, list: [0], all: false, step: 0, text: '0' };
+            }
+
+            var minute = parseField(parts[offset], 0, 59, null, '分钟');
+            var hour = parseField(parts[offset + 1], 0, 23, null, '小时');
+            var day = parseField(parts[offset + 2], 1, 31, null, '日');
+            var month = parseField(parts[offset + 3], 1, 12, MONTH_NAMES, '月份');
+            var week = parseField(parts[offset + 4], 0, 7, DOW_NAMES, '星期');
+
+            var weekValues = {};
+            week.list.forEach(function (v) {
+                weekValues[v === 7 ? 0 : v] = true;
+            });
+
+            return {
+                second: second,
+                minute: minute,
+                hour: hour,
+                day: day,
+                month: month,
+                week: week,
+                weekValues: weekValues,
+                parts: parts
+            };
+        }
+
+        function dayMatches(date, cron) {
+            var dayRestricted = !cron.day.all;
+            var weekRestricted = !cron.week.all;
+            var dom = cron.day.values[date.getDate()];
+            var dow = cron.weekValues[date.getDay()];
+
+            if (dayRestricted && weekRestricted) return !!(dom || dow);
+            if (dayRestricted) return !!dom;
+            if (weekRestricted) return !!dow;
+            return true;
+        }
+
+        function findInDay(dayStart, afterTime, cron) {
+            for (var h = 0; h < cron.hour.list.length; h++) {
+                var hour = cron.hour.list[h];
+                for (var m = 0; m < cron.minute.list.length; m++) {
+                    var minute = cron.minute.list[m];
+                    for (var s = 0; s < cron.second.list.length; s++) {
+                        var second = cron.second.list[s];
+                        var t = new Date(dayStart.getFullYear(), dayStart.getMonth(), dayStart.getDate(), hour, minute, second).getTime();
+                        if (t > afterTime) return new Date(t);
+                    }
+                }
+            }
+            return null;
+        }
+
+        function nextRuns(cron, count) {
+            var runs = [];
+            var cursor = new Date();
+            cursor.setMilliseconds(0);
+            cursor = new Date(cursor.getTime() + 1000);
+
+            var limit = new Date(cursor.getTime());
+            limit.setFullYear(limit.getFullYear() + 5);
+
+            var guard = 0;
+            while (runs.length < count && cursor < limit && guard < 4000) {
+                guard++;
+                if (!cron.month.values[cursor.getMonth() + 1]) {
+                    cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1, 0, 0, 0);
+                    continue;
+                }
+
+                var dayStart = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+                if (!dayMatches(cursor, cron)) {
+                    cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1);
+                    continue;
+                }
+
+                var found = findInDay(dayStart, cursor.getTime() - 1000, cron);
+                if (!found) {
+                    cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1);
+                    continue;
+                }
+
+                runs.push(found);
+                cursor = new Date(found.getTime() + 1000);
+            }
+
+            return runs;
+        }
+
+        function formatList(values, maxItems) {
+            if (!values.length) return '—';
+            if (values.length > maxItems) {
+                return values.slice(0, maxItems).join('、') + ' 等 ' + values.length + ' 个值';
+            }
+            return values.join('、');
+        }
+
+        function formatRange(min, max, step) {
+            if (step > 1) return min + '–' + max + '/' + step;
+            return min + '–' + max;
+        }
+
+        function describeField(field, kind) {
+            if (field.all) {
+                var allMap = { second: '每秒', minute: '每分钟', hour: '每小时', day: '每天', month: '每月', week: '每周' };
+                return allMap[kind];
+            }
+
+            if (field.step > 1 && field.list.length > 1) {
+                if (kind === 'second') return '每 ' + field.step + ' 秒';
+                if (kind === 'minute') return '每 ' + field.step + ' 分钟';
+                if (kind === 'hour') return '每 ' + field.step + ' 小时';
+                if (kind === 'day') return '每隔 ' + field.step + ' 天';
+            }
+
+            if (kind === 'month') {
+                return field.list.map(function (v) { return v + ' 月'; }).join('、');
+            }
+            if (kind === 'week') {
+                return field.list.map(function (v) { return v === 7 ? '周日' : WEEK_LABELS[v]; }).join('、');
+            }
+            if (kind === 'day') {
+                return field.list.map(function (v) { return v + ' 日'; }).join('、');
+            }
+            if (kind === 'hour') {
+                return field.list.map(function (v) { return pad2(v) + ' 点'; }).join('、');
+            }
+            if (kind === 'minute') {
+                return field.list.map(function (v) { return pad2(v) + ' 分'; }).join('、');
+            }
+            return field.list.map(function (v) { return pad2(v) + ' 秒'; }).join('、');
+        }
+
+        function timeText(cron, fieldCount) {
+            var secFixed = fieldCount === 5 || (cron.second.list.length === 1 && cron.second.list[0] === 0);
+
+            if (cron.hour.all && cron.minute.all) {
+                if (fieldCount === 6 && !secFixed && cron.second.step > 1) return '每 ' + cron.second.step + ' 秒';
+                return '每分钟';
+            }
+            if (cron.minute.step > 1 && cron.minute.list.length > 1 && cron.hour.all) {
+                return '每 ' + cron.minute.step + ' 分钟';
+            }
+            if (secFixed && cron.hour.all && cron.minute.list.length === 1) {
+                var onlyMinute = cron.minute.list[0];
+                return onlyMinute === 0 ? '每小时整点' : '每小时的第 ' + onlyMinute + ' 分';
+            }
+
+            var times = [];
+            var withSeconds = fieldCount === 6 && !cron.second.all;
+            outer:
+            for (var h = 0; h < cron.hour.list.length; h++) {
+                for (var m = 0; m < cron.minute.list.length; m++) {
+                    var text = pad2(cron.hour.list[h]) + ':' + pad2(cron.minute.list[m]);
+                    if (withSeconds) {
+                        for (var s = 0; s < cron.second.list.length; s++) {
+                            times.push(text + ':' + pad2(cron.second.list[s]));
+                            if (times.length >= 6) break outer;
+                        }
+                    } else {
+                        times.push(text);
+                        if (times.length >= 6) break outer;
+                    }
+                }
+            }
+            var total = cron.hour.list.length * cron.minute.list.length * (withSeconds ? cron.second.list.length : 1);
+            return times.slice(0, 6).join('、') + (total > 6 ? ' …' : '');
+        }
+
+        function weekScopeText(cron) {
+            if (cron.week.all) return '';
+            var list = cron.week.list.map(function (v) { return v === 7 ? 0 : v; }).sort(function (a, b) { return a - b; });
+            var unique = list.filter(function (v, i) { return list.indexOf(v) === i; });
+            if (unique.join(',') === '1,2,3,4,5') return '每个工作日';
+            if (unique.join(',') === '0,6') return '每周末';
+            return '每' + unique.map(function (v) { return WEEK_LABELS[v]; }).join('、');
+        }
+
+        function describeCron(cron, fieldCount) {
+            var monthScope = cron.month.all ? '' : '每年 ' + cron.month.list.join('、') + ' 月';
+            var dayScope = cron.day.all ? '' : cron.day.list.join('、') + ' 日';
+            var weekScope = weekScopeText(cron);
+
+            var scope;
+            if (monthScope) {
+                scope = monthScope + (dayScope ? ' ' + dayScope : '');
+            } else if (dayScope) {
+                scope = '每月 ' + dayScope;
+            } else if (weekScope) {
+                scope = weekScope;
+            } else {
+                scope = '每天';
+            }
+            if (weekScope && scope !== weekScope) scope += ' 或 ' + weekScope;
+
+            var time = timeText(cron, fieldCount);
+            var recurring = /^每/.test(time);
+
+            var summary;
+            if (recurring) {
+                var once = /分钟$/.test(time) || /^每 \d+ 秒$/.test(time);
+                summary = (scope === '每天' ? '' : scope + ' ') + time + (once ? '执行一次' : '执行');
+            } else {
+                summary = (scope === '每天' ? '每天 ' : scope + ' ') + time + ' 执行';
+            }
+
+            return {
+                summary: summary,
+                lines: [
+                    { k: '月份', v: describeField(cron.month, 'month') },
+                    { k: '日期', v: describeField(cron.day, 'day') + (weekScope ? ' 或 ' + weekScope : '') },
+                    { k: '时间', v: time }
+                ].concat(fieldCount === 6 ? [{ k: '秒', v: describeField(cron.second, 'second') }] : [])
+            };
+        }
+
+        function renderLegend(fieldCount) {
+            var labels = fieldCount === 6
+                ? ['秒', '分', '时', '日', '月', '周']
+                : ['分', '时', '日', '月', '周'];
+            el.legend.innerHTML = '';
+            labels.forEach(function (label) {
+                var span = document.createElement('span');
+                span.textContent = label + '  ';
+                span.style.color = '#98a2b3';
+                el.legend.appendChild(span);
+            });
+        }
+
+        function fieldDisplay(field, kind) {
+            if (field.all) {
+                var allMap = {
+                    second: '每秒（0–59）',
+                    minute: '每分钟（0–59）',
+                    hour: '每小时（0–23）',
+                    day: '每天（1–31）',
+                    month: '每月（1–12）',
+                    week: '每周（周日–周六）'
+                };
+                return allMap[kind];
+            }
+            if (kind === 'week') {
+                var list = field.list.map(function (v) { return v === 7 ? 0 : v; })
+                    .filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+                return list.map(function (v) { return WEEK_LABELS[v]; }).join('、');
+            }
+            return formatList(field.list, 12);
+        }
+
+        function renderFieldTable(cron, fieldCount) {
+            var rows = [];
+            if (fieldCount === 6) rows.push(['秒', cron.parts[0], fieldDisplay(cron.second, 'second')]);
+            var off = fieldCount === 6 ? 1 : 0;
+            rows.push(['分钟', cron.parts[off], fieldDisplay(cron.minute, 'minute')]);
+            rows.push(['小时', cron.parts[off + 1], fieldDisplay(cron.hour, 'hour')]);
+            rows.push(['日', cron.parts[off + 2], fieldDisplay(cron.day, 'day')]);
+            rows.push(['月份', cron.parts[off + 3], fieldDisplay(cron.month, 'month')]);
+            rows.push(['星期', cron.parts[off + 4], fieldDisplay(cron.week, 'week')]);
+
+            var html = '<thead><tr><th>字段</th><th>表达式</th><th>解析结果</th></tr></thead><tbody>';
+            rows.forEach(function (row) {
+                html += '<tr><td>' + row[0] + '</td><td class="mono">' + escapeHtml(row[1]) + '</td><td class="mono">' + escapeHtml(row[2]) + '</td></tr>';
+            });
+            html += '</tbody>';
+            el.fieldTable.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            return String(text).replace(/[&<>"']/g, function (ch) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+            });
+        }
+
+        function relativeText(date) {
+            var diff = date.getTime() - Date.now();
+            var minutes = Math.round(diff / 60000);
+            if (minutes < 1) return '即将执行';
+            if (minutes < 60) return minutes + ' 分钟后';
+            var hours = Math.floor(minutes / 60);
+            if (hours < 24) return hours + ' 小时后';
+            var days = Math.floor(hours / 24);
+            return days + ' 天后';
+        }
+
+        function renderRuns(list) {
+            el.runs.innerHTML = '';
+            if (!list.length) {
+                el.runs.innerHTML = '<div class="empty">未来 5 年内没有匹配的执行时间</div>';
+                el.runStat.textContent = '';
+                return;
+            }
+            el.runStat.textContent = '共 ' + list.length + ' 条';
+            list.forEach(function (date, index) {
+                var row = document.createElement('div');
+                row.className = 'run';
+
+                var no = document.createElement('span');
+                no.className = 'no';
+                no.textContent = String(index + 1);
+
+                var when = document.createElement('span');
+                when.className = 'when';
+                var time = pad2(date.getHours()) + ':' + pad2(date.getMinutes()) + ':' + pad2(date.getSeconds());
+                when.textContent = date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate()) + ' ' + WEEK_LABELS[date.getDay()] + ' ' + time;
+
+                var rel = document.createElement('span');
+                rel.className = 'rel';
+                rel.textContent = relativeText(date);
+
+                row.appendChild(no);
+                row.appendChild(when);
+                row.appendChild(rel);
+                el.runs.appendChild(row);
+            });
+        }
+
+        function parse() {
+            var expression = el.input.value.trim();
+            var fieldCount = state.fields;
+
+            try {
+                var cron = parseCron(expression, fieldCount);
+                el.input.classList.remove('error');
+                el.err.textContent = '';
+
+                var desc = describeCron(cron, fieldCount);
+                el.explain.innerHTML = '';
+
+                var summary = document.createElement('div');
+                summary.className = 'summary';
+                summary.textContent = desc.summary;
+                el.explain.appendChild(summary);
+
+                desc.lines.forEach(function (line) {
+                    var box = document.createElement('div');
+                    box.className = 'explain-line';
+                    var k = document.createElement('span');
+                    k.className = 'k';
+                    k.textContent = line.k;
+                    var v = document.createElement('span');
+                    v.className = 'v';
+                    v.textContent = line.v;
+                    box.appendChild(k);
+                    box.appendChild(v);
+                    el.explain.appendChild(box);
+                });
+
+                renderFieldTable(cron, fieldCount);
+                renderRuns(nextRuns(cron, 10));
+            } catch (e) {
+                el.input.classList.add('error');
+                el.err.textContent = e.message;
+                el.explain.innerHTML = '<div class="summary" style="background:#fef2f2;border-color:#fecaca;color:#b91c1c;">表达式有误，请修正后查看解析结果。</div>';
+                el.fieldTable.innerHTML = '';
+                el.runs.innerHTML = '<div class="empty">暂无结果</div>';
+                el.runStat.textContent = '';
+            }
+        }
+
+        function presetExpression(item, fieldCount) {
+            return fieldCount === 6 ? '0 ' + item.v : item.v;
+        }
+
+        function renderPresets() {
+            el.presets.innerHTML = '';
+            PRESETS.forEach(function (item) {
+                var value = presetExpression(item, state.fields);
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'chip';
+                btn.textContent = item.label;
+                btn.title = value;
+                btn.addEventListener('click', function () {
+                    el.input.value = value;
+                    parse();
+                });
+                el.presets.appendChild(btn);
+            });
+        }
+
+        el.input.addEventListener('input', parse);
+
+        el.typeTabs.addEventListener('click', function (e) {
+            var btn = e.target.closest('.type-tab');
+            if (!btn) return;
+            state.fields = Number(btn.dataset.fields);
+            var tabs = el.typeTabs.querySelectorAll('.type-tab');
+            for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i] === btn);
+            renderLegend(state.fields);
+            renderPresets();
+            el.input.value = state.fields === 6 ? '0 0 */12 * * *' : '0 */12 * * *';
+            parse();
+        });
+
+        var now = new Date();
+        el.nowText.textContent = '当前 ' + now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+
+        renderLegend(state.fields);
+        renderPresets();
+        parse();
+    </script>
+</body>
+</html>

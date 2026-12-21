@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTTP 状态码速查 - 工具大全</title>
+    <meta name="description" content="HTTP 状态码速查表，收录 1xx 到 5xx 常用状态码的中英文名称、含义与常见场景，支持搜索、分类筛选与一键复制。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+    <link rel="stylesheet" href="../assets/common.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px 20px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .header a { color: #fff; text-decoration: none; font-size: 1.2rem; line-height: 1; opacity: .9; }
+        .header a:hover { opacity: 1; }
+        .header h1 { font-size: 1.2rem; font-weight: 500; }
+        .header .sub { margin-left: auto; font-size: .8rem; opacity: .82; }
+
+        .container {
+            max-width: 1040px;
+            margin: 18px auto 32px;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid #e8ecf1;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+            overflow: hidden;
+        }
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 16px;
+            border-bottom: 1px solid #eef1f6;
+            background: #fcfdff;
+        }
+        .panel-head h2 { font-size: .9rem; font-weight: 600; color: #374151; }
+        .stat { font-size: .74rem; color: #98a2b3; font-variant-numeric: tabular-nums; }
+        .panel-body { padding: 16px; }
+
+        .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .search {
+            flex: 1;
+            min-width: 200px;
+            padding: 11px 14px;
+            border: 1px solid #e4e9f0;
+            border-radius: 10px;
+            background: #fbfcfe;
+            color: #111827;
+            font-family: inherit;
+            font-size: .9rem;
+            outline: none;
+            transition: border-color .18s, box-shadow .18s, background .18s;
+        }
+        .search:focus { border-color: #8b9bf0; background: #fff; box-shadow: 0 0 0 3px rgba(102,126,234,.14); }
+
+        .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .filter {
+            padding: 6px 14px;
+            border: 1px solid #e4e9f0;
+            border-radius: 20px;
+            background: #fbfcfe;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: .8rem;
+            cursor: pointer;
+            transition: all .18s;
+        }
+        .filter:hover { border-color: #c3ccf5; color: #4c51bf; }
+        .filter.active { border-color: #667eea; background: #eef2ff; color: #4c51bf; font-weight: 600; }
+
+        .list { display: flex; flex-direction: column; }
+        .item {
+            display: grid;
+            grid-template-columns: 68px minmax(0, 1fr) 44px;
+            gap: 14px;
+            align-items: start;
+            padding: 13px 16px;
+            border-bottom: 1px solid #f3f5f9;
+            cursor: pointer;
+        }
+        .item:last-child { border-bottom: none; }
+        .item:hover { background: #fafbff; }
+        .code {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 0;
+            border-radius: 8px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: .9rem;
+            font-weight: 600;
+            letter-spacing: .02em;
+        }
+        .c1 { background: #eff6ff; color: #1d4ed8; }
+        .c2 { background: #ecfdf5; color: #047857; }
+        .c3 { background: #fffbeb; color: #b45309; }
+        .c4 { background: #fef2f2; color: #b91c1c; }
+        .c5 { background: #f5f3ff; color: #6d28d9; }
+
+        .body { min-width: 0; }
+        .name { font-size: .92rem; font-weight: 600; color: #1f2937; }
+        .name small {
+            margin-left: 8px;
+            font-size: .74rem;
+            font-weight: 400;
+            color: #9aa4b2;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        .desc { margin-top: 4px; font-size: .82rem; color: #6b7280; line-height: 1.65; }
+        .copy-hint {
+            justify-self: end;
+            padding: 3px 8px;
+            border: 1px solid #e4e9f0;
+            border-radius: 6px;
+            background: #fff;
+            color: #a3acb9;
+            font-family: inherit;
+            font-size: .7rem;
+            opacity: 0;
+            transition: opacity .15s;
+        }
+        .item:hover .copy-hint { opacity: 1; }
+
+        .empty { padding: 34px 16px; text-align: center; color: #9aa4b2; font-size: .86rem; }
+        .note { font-size: .76rem; color: #98a2b3; line-height: 1.7; margin-top: 10px; }
+
+        @media (max-width: 640px) {
+            .header .sub { display: none; }
+            .container { padding: 0 12px; margin: 14px auto 24px; }
+            .panel-body { padding: 13px; }
+            .item { grid-template-columns: 58px minmax(0, 1fr); gap: 10px; padding: 12px 13px; }
+            .copy-hint { display: none; }
+            .name small { display: block; margin: 2px 0 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../index.html" aria-label="返回首页">←</a>
+        <h1>HTTP 状态码速查</h1>
+        <span class="sub">1xx – 5xx · 搜索筛选 · 点击复制</span>
+    </div>
+
+    <div class="container">
+        <section class="panel">
+            <div class="panel-head">
+                <h2>查找状态码</h2>
+                <span class="stat" id="countText"></span>
+            </div>
+            <div class="panel-body">
+                <div class="toolbar">
+                    <input class="search" id="searchInput" type="search" placeholder="输入状态码、英文或中文关键字，如 404、timeout、重定向" autocomplete="off">
+                </div>
+                <div class="filters" id="filters">
+                    <button class="filter active" data-cat="all">全部</button>
+                    <button class="filter" data-cat="1">1xx 信息</button>
+                    <button class="filter" data-cat="2">2xx 成功</button>
+                    <button class="filter" data-cat="3">3xx 重定向</button>
+                    <button class="filter" data-cat="4">4xx 客户端错误</button>
+                    <button class="filter" data-cat="5">5xx 服务端错误</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="list" id="list"></div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head"><h2>记忆要点</h2></div>
+            <div class="panel-body note">
+                <p>1xx：请求已收到，需要继续处理。2xx：请求成功处理。3xx：需要重定向或使用缓存。4xx：请求本身有问题。5xx：服务器处理失败。</p>
+                <p>301 永久重定向可被缓存，302 是临时重定向；307/308 会保留原请求方法与请求体。</p>
+                <p>401 是未认证，403 是已认证但无权限；502 是上游响应异常，504 是上游超时。</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="../assets/common.js"></script>
+    <script>
+        var STATUS = [
+            { code: 100, title: '继续', en: 'Continue', desc: '服务器已收到请求头，客户端应继续发送请求体。常用于大请求体或 100-continue 协商。' },
+            { code: 101, title: '切换协议', en: 'Switching Protocols', desc: '服务器同意切换协议，例如从 HTTP 升级到 WebSocket。' },
+            { code: 102, title: '处理中', en: 'Processing', desc: 'WebDAV 扩展，表示服务器已收到并正在处理请求，避免客户端超时。' },
+            { code: 103, title: '早期提示', en: 'Early Hints', desc: '在最终响应前返回部分响应头，通常用于提前预加载资源。' },
+
+            { code: 200, title: '成功', en: 'OK', desc: '请求成功，响应体中包含结果。最常见的成功状态。' },
+            { code: 201, title: '已创建', en: 'Created', desc: '请求成功并创建了新资源，通常用于 POST 新增数据，响应头会带 Location。' },
+            { code: 202, title: '已接受', en: 'Accepted', desc: '请求已接受但尚未处理完成，适合异步任务提交。' },
+            { code: 203, title: '非授权信息', en: 'Non-Authoritative Information', desc: '返回的元信息来自缓存或代理，可能不是源服务器的原始内容。' },
+            { code: 204, title: '无内容', en: 'No Content', desc: '请求成功但没有响应体，常用于 DELETE 或 PUT 更新。' },
+            { code: 205, title: '重置内容', en: 'Reset Content', desc: '要求客户端重置表单或视图后继续。' },
+            { code: 206, title: '部分内容', en: 'Partial Content', desc: '范围请求成功，响应体是资源的一部分，用于断点续传和视频拖动。' },
+            { code: 207, title: '多状态', en: 'Multi-Status', desc: 'WebDAV 扩展，响应体包含多个独立操作的状态。' },
+            { code: 208, title: '已报告', en: 'Already Reported', desc: 'WebDAV 扩展，避免重复枚举同一集合的成员。' },
+            { code: 226, title: '已使用 IM', en: 'IM Used', desc: '服务器已完成实例操作，响应是应用增量编码的结果。' },
+
+            { code: 300, title: '多种选择', en: 'Multiple Choices', desc: '请求的资源有多个可选项，客户端需要选择其一。' },
+            { code: 301, title: '永久重定向', en: 'Moved Permanently', desc: '资源已永久移动到新地址，搜索引擎会更新索引，结果可被缓存。' },
+            { code: 302, title: '临时重定向', en: 'Found', desc: '资源临时位于新地址，后续请求仍应使用原地址。' },
+            { code: 303, title: '查看其他地址', en: 'See Other', desc: '应使用 GET 访问另一个地址获取结果，常用于 POST 后跳转。' },
+            { code: 304, title: '未修改', en: 'Not Modified', desc: '资源未变化，客户端可使用本地缓存，响应不带响应体。' },
+            { code: 305, title: '使用代理', en: 'Use Proxy', desc: '已废弃，要求通过指定代理访问资源。' },
+            { code: 307, title: '临时重定向（保留方法）', en: 'Temporary Redirect', desc: '与 302 类似，但要求保持原请求方法，不会把 POST 变成 GET。' },
+            { code: 308, title: '永久重定向（保留方法）', en: 'Permanent Redirect', desc: '与 301 类似，但要求保持原请求方法与请求体，且可被缓存。' },
+
+            { code: 400, title: '请求错误', en: 'Bad Request', desc: '请求语法错误、参数缺失或格式不合法，服务器无法理解。' },
+            { code: 401, title: '未认证', en: 'Unauthorized', desc: '请求缺少有效身份凭证，客户端需要登录或刷新 Token。' },
+            { code: 402, title: '需要付款', en: 'Payment Required', desc: '保留状态码，部分服务用于表示额度不足或需要付费。' },
+            { code: 403, title: '禁止访问', en: 'Forbidden', desc: '服务器理解请求但拒绝执行，通常是权限不足，即使已登录也可能返回。' },
+            { code: 404, title: '未找到', en: 'Not Found', desc: '请求的资源不存在，也可能是服务器出于安全考虑隐藏了资源。' },
+            { code: 405, title: '方法不允许', en: 'Method Not Allowed', desc: '资源不支持该 HTTP 方法，响应头 Allow 会列出可用方法。' },
+            { code: 406, title: '不可接受', en: 'Not Acceptable', desc: '无法生成符合 Accept 请求头要求的内容。' },
+            { code: 407, title: '需要代理认证', en: 'Proxy Authentication Required', desc: '需要先通过代理服务器的身份认证。' },
+            { code: 408, title: '请求超时', en: 'Request Timeout', desc: '服务器等待客户端发送请求的时间过长，主动关闭连接。' },
+            { code: 409, title: '冲突', en: 'Conflict', desc: '请求与资源当前状态冲突，例如重复创建、版本号不一致。' },
+            { code: 410, title: '已删除', en: 'Gone', desc: '资源已被永久删除且没有转发地址，客户端应停止重复请求。' },
+            { code: 411, title: '需要长度', en: 'Length Required', desc: '请求缺少 Content-Length，服务器拒绝处理。' },
+            { code: 412, title: '前置条件失败', en: 'Precondition Failed', desc: 'If-Match 等条件请求头校验未通过，常见于乐观锁更新。' },
+            { code: 413, title: '请求实体过大', en: 'Payload Too Large', desc: '请求体超过服务器允许的大小，需要压缩或分片上传。' },
+            { code: 414, title: 'URI 过长', en: 'URI Too Long', desc: '请求地址超过服务器可处理长度，可改用 POST 传递参数。' },
+            { code: 415, title: '不支持的媒体类型', en: 'Unsupported Media Type', desc: '请求体格式不被支持，例如接口要求 JSON 却发送了表单。' },
+            { code: 416, title: '范围不满足', en: 'Range Not Satisfiable', desc: '请求的字节范围无法满足，常见于断点续传越界。' },
+            { code: 417, title: '期望失败', en: 'Expectation Failed', desc: '无法满足 Expect 请求头中的期望值。' },
+            { code: 418, title: '我是茶壶', en: "I'm a teapot", desc: '愚人节玩笑状态码，部分框架用它表达“拒绝煮咖啡”。' },
+            { code: 421, title: '请求被误导', en: 'Misdirected Request', desc: '请求被发送到无法响应的服务器，常见于 HTTP/2 连接复用。' },
+            { code: 422, title: '无法处理的实体', en: 'Unprocessable Entity', desc: '格式正确但语义有误，例如校验失败、必填字段为空。' },
+            { code: 423, title: '已锁定', en: 'Locked', desc: 'WebDAV 扩展，资源被锁定，无法修改。' },
+            { code: 424, title: '依赖失败', en: 'Failed Dependency', desc: 'WebDAV 扩展，因前置操作失败导致当前操作失败。' },
+            { code: 425, title: '过早请求', en: 'Too Early', desc: '服务器不愿处理可能被重放的早期请求，用于防止重放攻击。' },
+            { code: 426, title: '需要升级', en: 'Upgrade Required', desc: '客户端需要升级到其他协议，例如强制使用 TLS 或 WebSocket。' },
+            { code: 428, title: '需要前置条件', en: 'Precondition Required', desc: '要求请求携带条件头，避免并发修改丢失。' },
+            { code: 429, title: '请求过多', en: 'Too Many Requests', desc: '触发限流，响应头通常带 Retry-After 提示重试时间。' },
+            { code: 431, title: '请求头过大', en: 'Request Header Fields Too Large', desc: '请求头总大小超出限制，常见于 Cookie 过多。' },
+            { code: 451, title: '因法律原因不可用', en: 'Unavailable For Legal Reasons', desc: '资源因法律或监管要求被限制访问。' },
+
+            { code: 500, title: '服务器内部错误', en: 'Internal Server Error', desc: '服务器处理请求时发生未预期异常，通常需要查看服务端日志。' },
+            { code: 501, title: '未实现', en: 'Not Implemented', desc: '服务器不支持该请求方法或功能。' },
+            { code: 502, title: '网关错误', en: 'Bad Gateway', desc: '网关或代理从上游服务器收到无效响应，上游可能已崩溃。' },
+            { code: 503, title: '服务不可用', en: 'Service Unavailable', desc: '服务器暂时无法处理请求，常见于过载或维护，可带 Retry-After。' },
+            { code: 504, title: '网关超时', en: 'Gateway Timeout', desc: '网关等待上游响应超时，上游处理过慢或网络不通。' },
+            { code: 505, title: 'HTTP 版本不支持', en: 'HTTP Version Not Supported', desc: '服务器不支持请求使用的 HTTP 协议版本。' },
+            { code: 506, title: '变体协商失败', en: 'Variant Also Negotiates', desc: '内容协商配置错误，导致循环引用。' },
+            { code: 507, title: '存储空间不足', en: 'Insufficient Storage', desc: 'WebDAV 扩展，服务器无法存储完成请求所需的内容。' },
+            { code: 508, title: '检测到循环', en: 'Loop Detected', desc: 'WebDAV 扩展，处理请求时检测到无限循环。' },
+            { code: 510, title: '需要扩展', en: 'Not Extended', desc: '需要对请求做进一步扩展才能被服务器处理。' },
+            { code: 511, title: '需要网络认证', en: 'Network Authentication Required', desc: '需要先完成网络接入认证，常见于公共 Wi-Fi 门户。' }
+        ];
+
+        var state = { query: '', cat: 'all' };
+
+        var el = {
+            input: document.getElementById('searchInput'),
+            filters: document.getElementById('filters'),
+            list: document.getElementById('list'),
+            count: document.getElementById('countText')
+        };
+
+        function catClass(code) {
+            return 'c' + String(code).charAt(0);
+        }
+
+        function matches(item) {
+            if (state.cat !== 'all' && String(item.code).charAt(0) !== state.cat) return false;
+            var q = state.query.trim().toLowerCase();
+            if (!q) return true;
+            return String(item.code).indexOf(q) >= 0 ||
+                item.title.toLowerCase().indexOf(q) >= 0 ||
+                item.en.toLowerCase().indexOf(q) >= 0 ||
+                item.desc.toLowerCase().indexOf(q) >= 0;
+        }
+
+        function render() {
+            var items = STATUS.filter(matches);
+            el.list.innerHTML = '';
+            el.count.textContent = items.length + ' / ' + STATUS.length + ' 条';
+
+            if (!items.length) {
+                el.list.innerHTML = '<div class="empty">没有匹配的状态码，试试其他关键字</div>';
+                return;
+            }
+
+            items.forEach(function (item) {
+                var row = document.createElement('div');
+                row.className = 'item';
+                row.title = '点击复制状态码';
+
+                var code = document.createElement('span');
+                code.className = 'code ' + catClass(item.code);
+                code.textContent = item.code;
+
+                var body = document.createElement('div');
+                body.className = 'body';
+                var name = document.createElement('div');
+                name.className = 'name';
+                name.textContent = item.title;
+                var small = document.createElement('small');
+                small.textContent = item.en;
+                name.appendChild(small);
+                var desc = document.createElement('div');
+                desc.className = 'desc';
+                desc.textContent = item.desc;
+                body.appendChild(name);
+                body.appendChild(desc);
+
+                var hint = document.createElement('button');
+                hint.type = 'button';
+                hint.className = 'copy-hint';
+                hint.textContent = '复制';
+
+                row.appendChild(code);
+                row.appendChild(body);
+                row.appendChild(hint);
+
+                row.addEventListener('click', function () {
+                    copyText(String(item.code), null);
+                    showToast('已复制 ' + item.code + ' ' + item.title);
+                });
+                el.list.appendChild(row);
+            });
+        }
+
+        el.input.addEventListener('input', function () {
+            state.query = el.input.value;
+            render();
+        });
+
+        el.filters.addEventListener('click', function (e) {
+            var btn = e.target.closest('.filter');
+            if (!btn) return;
+            state.cat = btn.dataset.cat;
+            var all = el.filters.querySelectorAll('.filter');
+            for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i] === btn);
+            render();
+        });
+
+        render();
+    </script>
+</body>
+</html>

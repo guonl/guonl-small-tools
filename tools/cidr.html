@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIDR / 子网计算器 - 工具大全</title>
+    <meta name="description" content="在线 CIDR 子网计算器，输入 IP/掩码即可得到网络地址、广播地址、可用主机范围、掩码与反掩码、二进制位图，并支持子网拆分。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+    <link rel="stylesheet" href="../assets/common.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px 20px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .header a { color: #fff; text-decoration: none; font-size: 1.2rem; line-height: 1; opacity: .9; }
+        .header h1 { font-size: 1.2rem; font-weight: 500; }
+        .header .sub { margin-left: auto; font-size: .8rem; opacity: .82; }
+
+        .container {
+            max-width: 1120px;
+            margin: 18px auto 32px;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid #e8ecf1;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+            overflow: hidden;
+        }
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 16px;
+            border-bottom: 1px solid #eef1f6;
+            background: #fcfdff;
+        }
+        .panel-head h2 { font-size: .9rem; font-weight: 600; color: #374151; }
+        .stat { font-size: .74rem; color: #98a2b3; }
+        .panel-body { padding: 16px; }
+
+        .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .cidr-input {
+            flex: 1;
+            min-width: 220px;
+            padding: 13px 16px;
+            border: 1px solid #e4e9f0;
+            border-radius: 11px;
+            background: #fbfcfe;
+            color: #111827;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 1.06rem;
+            outline: none;
+            transition: border-color .18s, box-shadow .18s, background .18s;
+        }
+        .cidr-input:focus { border-color: #8b9bf0; background: #fff; box-shadow: 0 0 0 3px rgba(102,126,234,.14); }
+        .cidr-input.error { border-color: #f1a3a3; box-shadow: 0 0 0 3px rgba(239,68,68,.1); }
+        .btn {
+            padding: 0 20px;
+            border-radius: 10px;
+            border: 1px solid #e4e9f0;
+            background: #fff;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: .84rem;
+            cursor: pointer;
+        }
+        .btn:hover { border-color: #c3ccf5; color: #4c51bf; }
+        .err { min-height: 20px; margin-top: 8px; font-size: .78rem; color: #dc2626; }
+        .examples { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+        .chip {
+            padding: 5px 12px;
+            border: 1px solid #e4e9f0;
+            border-radius: 20px;
+            background: #fbfcfe;
+            color: #4b5563;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: .76rem;
+            cursor: pointer;
+        }
+        .chip:hover { border-color: #c3ccf5; background: #f3f6ff; color: #4c51bf; }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1px;
+            background: #eef1f6;
+        }
+        .card { background: #fff; padding: 13px 16px; }
+        .card dt { font-size: .74rem; color: #98a2b3; margin-bottom: 6px; }
+        .card dd {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: .92rem;
+            color: #111827;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+        .card dd.plain { font-family: inherit; font-size: .86rem; }
+        .card dd.range { word-break: normal; overflow-wrap: break-word; font-size: .88rem; }
+        .card dd .muted { color: #9aa4b2; font-size: .74rem; }
+        .pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: .76rem;
+            background: #eef2ff;
+            color: #4c51bf;
+        }
+        .pill.warn { background: #fff7ed; color: #b45309; }
+        .pill.ok { background: #ecfdf5; color: #047857; }
+
+        .binary-row {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            padding: 9px 16px;
+            border-bottom: 1px solid #f3f5f9;
+        }
+        .binary-row:last-child { border-bottom: none; }
+        .binary-row .k { flex: 0 0 74px; font-size: .76rem; color: #98a2b3; }
+        .binary-row .bits {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: .84rem;
+            letter-spacing: .06em;
+            word-break: break-all;
+            line-height: 1.7;
+        }
+        .bits .net { color: #3730a3; font-weight: 600; }
+        .bits .host { color: #9aa4b2; }
+        .bits .sep { color: #d3d9e3; }
+        .legend { display: flex; gap: 16px; padding: 10px 16px; font-size: .74rem; color: #98a2b3; border-top: 1px solid #f3f5f9; }
+        .legend i { font-style: normal; }
+        .legend .net { color: #3730a3; font-weight: 600; }
+        .legend .host { color: #9aa4b2; }
+
+        .split-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .select {
+            padding: 6px 10px;
+            border: 1px solid #e4e9f0;
+            border-radius: 8px;
+            background: #fff;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: .82rem;
+            outline: none;
+        }
+        .split-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+        .split-table th,
+        .split-table td { padding: 8px 14px; border-bottom: 1px solid #f1f4f8; text-align: left; }
+        .split-table th { color: #98a2b3; font-weight: 500; font-size: .72rem; background: #fbfcfe; white-space: nowrap; }
+        .split-table td { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #263041; white-space: nowrap; }
+        .split-scroll { overflow-x: auto; }
+        .split-table td.plain { font-family: inherit; color: #6b7280; }
+        .empty { padding: 26px 16px; text-align: center; color: #9aa4b2; font-size: .84rem; }
+
+        .note {
+            margin-top: 10px;
+            font-size: .76rem;
+            color: #98a2b3;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 640px) {
+            .header .sub { display: none; }
+            .container { padding: 0 12px; margin: 14px auto 24px; }
+            .panel-body { padding: 13px; }
+            .cidr-input { font-size: .94rem; }
+            .binary-row { padding: 8px 12px; }
+            .binary-row .k { flex-basis: 58px; }
+            .split-table { font-size: .7rem; }
+            .split-table th, .split-table td { padding: 6px; }
+            .split-table th:nth-child(1),
+            .split-table td:nth-child(1),
+            .split-table th:nth-child(4),
+            .split-table td:nth-child(4) { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../index.html" aria-label="返回首页">←</a>
+        <h1>CIDR / 子网计算器</h1>
+        <span class="sub">IPv4 · 掩码换算 · 子网拆分</span>
+    </div>
+
+    <div class="container">
+        <section class="panel">
+            <div class="panel-head">
+                <h2>输入 IP 或网段</h2>
+                <span class="stat">支持 CIDR 与点分掩码</span>
+            </div>
+            <div class="panel-body">
+                <div class="input-row">
+                    <input class="cidr-input" id="cidrInput" spellcheck="false" autocomplete="off" value="192.168.1.10/24" placeholder="例如 192.168.1.10/24 或 10.0.0.0 255.0.0.0">
+                    <button class="btn" id="exampleBtn" type="button">随机示例</button>
+                </div>
+                <div class="err" id="errText"></div>
+                <div class="examples" id="examples"></div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>计算结果</h2>
+                <span class="stat" id="summaryText"></span>
+            </div>
+            <div class="cards" id="cards"></div>
+            <div id="binaryBox"></div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>子网划分</h2>
+                <span class="split-head">
+                    <label class="stat" for="splitCount">拆分为</label>
+                    <select class="select" id="splitCount">
+                        <option value="2">2 个子网</option>
+                        <option value="4" selected>4 个子网</option>
+                        <option value="8">8 个子网</option>
+                        <option value="16">16 个子网</option>
+                        <option value="32">32 个子网</option>
+                    </select>
+                </span>
+            </div>
+            <div id="splitBox"><div class="empty">输入有效网段后显示划分结果</div></div>
+        </section>
+    </div>
+
+    <script src="../assets/common.js"></script>
+    <script>
+        var el = {
+            input: document.getElementById('cidrInput'),
+            err: document.getElementById('errText'),
+            cards: document.getElementById('cards'),
+            binary: document.getElementById('binaryBox'),
+            split: document.getElementById('splitBox'),
+            splitCount: document.getElementById('splitCount'),
+            summary: document.getElementById('summaryText'),
+            examples: document.getElementById('examples')
+        };
+
+        var EXAMPLES = ['192.168.1.10/24', '10.0.0.0 255.0.0.0', '172.16.32.7/20', '203.0.113.8/28', '100.64.0.0/10', '8.8.8.8'];
+
+        var PRIVATE_RANGES = [
+            { net: '10.0.0.0', prefix: 8, label: '私有地址（A 类）' },
+            { net: '172.16.0.0', prefix: 12, label: '私有地址（B 类）' },
+            { net: '192.168.0.0', prefix: 16, label: '私有地址（C 类）' },
+            { net: '127.0.0.0', prefix: 8, label: '本机回环地址' },
+            { net: '169.254.0.0', prefix: 16, label: '链路本地地址（APIPA）' },
+            { net: '100.64.0.0', prefix: 10, label: '运营商级 NAT 地址' },
+            { net: '192.0.2.0', prefix: 24, label: '文档示例地址 TEST-NET-1' },
+            { net: '198.51.100.0', prefix: 24, label: '文档示例地址 TEST-NET-2' },
+            { net: '203.0.113.0', prefix: 24, label: '文档示例地址 TEST-NET-3' },
+            { net: '0.0.0.0', prefix: 8, label: '保留地址（本网络）' },
+            { net: '224.0.0.0', prefix: 4, label: '组播地址（D 类）' },
+            { net: '240.0.0.0', prefix: 4, label: '保留地址（E 类）' }
+        ];
+
+        function parseIP(text) {
+            var parts = String(text).trim().split('.');
+            if (parts.length !== 4) return null;
+            var bytes = [];
+            for (var i = 0; i < 4; i++) {
+                if (!/^\d{1,3}$/.test(parts[i])) return null;
+                var n = Number(parts[i]);
+                if (n > 255) return null;
+                bytes.push(n);
+            }
+            return bytes;
+        }
+
+        function ipToInt(bytes) {
+            return ((bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3]) >>> 0;
+        }
+
+        function intToIP(value) {
+            value = value >>> 0;
+            return [
+                (value >>> 24) & 255,
+                (value >>> 16) & 255,
+                (value >>> 8) & 255,
+                value & 255
+            ].join('.');
+        }
+
+        function prefixToMask(prefix) {
+            if (prefix === 0) return 0;
+            return (0xffffffff << (32 - prefix)) >>> 0;
+        }
+
+        function maskToPrefix(maskText) {
+            var bytes = parseIP(maskText);
+            if (!bytes) return -1;
+            var value = ipToInt(bytes);
+            var seenZero = false;
+            var count = 0;
+            for (var i = 31; i >= 0; i--) {
+                var bit = (value >>> i) & 1;
+                if (bit === 1) {
+                    if (seenZero) return -1;
+                    count++;
+                } else {
+                    seenZero = true;
+                }
+            }
+            return count;
+        }
+
+        function binaryGroups(value) {
+            var out = [];
+            for (var i = 0; i < 4; i++) {
+                var byte = (value >>> (24 - i * 8)) & 255;
+                out.push(('00000000' + byte.toString(2)).slice(-8));
+            }
+            return out.join('.');
+        }
+
+        function parseInput(text) {
+            var raw = String(text).trim();
+            if (!raw) throw new Error('请输入 IP 或网段');
+
+            var pieces = raw.split(/\s+/);
+            var ipPart = pieces[0];
+            var prefix = null;
+
+            if (ipPart.indexOf('/') >= 0) {
+                var split = ipPart.split('/');
+                if (split.length !== 2) throw new Error('网段格式应为 IP/前缀长度');
+                ipPart = split[0];
+                if (!/^\d{1,2}$/.test(split[1])) throw new Error('前缀长度应为 0–32 的数字');
+                prefix = Number(split[1]);
+                if (prefix > 32) throw new Error('前缀长度不能超过 32');
+            }
+
+            var ipBytes = parseIP(ipPart);
+            if (!ipBytes) throw new Error('IP 地址无效，应为点分十进制，例如 192.168.1.10');
+
+            if (prefix === null) {
+                if (pieces.length > 1) {
+                    var mp = maskToPrefix(pieces.slice(1).join(''));
+                    if (mp < 0) throw new Error('子网掩码无效，应为连续的点分掩码，例如 255.255.255.0');
+                    prefix = mp;
+                } else {
+                    prefix = 32;
+                }
+            }
+
+            var ip = ipToInt(ipBytes);
+            var mask = prefixToMask(prefix);
+            var network = (ip & mask) >>> 0;
+            var broadcast = (network | (~mask >>> 0)) >>> 0;
+            var total = Math.pow(2, 32 - prefix);
+            var usable = prefix >= 31 ? (prefix === 32 ? 1 : 2) : total - 2;
+
+            return {
+                ip: ip,
+                ipText: intToIP(ip),
+                prefix: prefix,
+                mask: mask,
+                network: network,
+                broadcast: broadcast,
+                total: total,
+                usable: usable,
+                first: prefix >= 31 ? network : network + 1,
+                last: prefix >= 31 ? broadcast : broadcast - 1
+            };
+        }
+
+        function ipClass(firstByte) {
+            if (firstByte === 0) return '保留（0.0.0.0/8）';
+            if (firstByte < 128) return 'A 类';
+            if (firstByte < 192) return 'B 类';
+            if (firstByte < 224) return 'C 类';
+            if (firstByte < 240) return 'D 类（组播）';
+            return 'E 类（保留）';
+        }
+
+        function rangeLabel(ip) {
+            for (var i = 0; i < PRIVATE_RANGES.length; i++) {
+                var item = PRIVATE_RANGES[i];
+                var net = ipToInt(parseIP(item.net));
+                var mask = prefixToMask(item.prefix);
+                if (((ip & mask) >>> 0) === ((net & mask) >>> 0)) return item.label;
+            }
+            return '公网地址';
+        }
+
+        function card(title, value, plain, tag, range) {
+            var box = document.createElement('dl');
+            box.className = 'card';
+            var dt = document.createElement('dt');
+            dt.textContent = title;
+            var dd = document.createElement('dd');
+            if (plain) dd.className = 'plain';
+            if (range) dd.className += ' range';
+            dd.textContent = value;
+            if (tag) {
+                var pill = document.createElement('span');
+                pill.className = 'pill ' + (tag.cls || '');
+                pill.textContent = tag.text;
+                dd.appendChild(document.createTextNode(' '));
+                dd.appendChild(pill);
+            }
+            box.appendChild(dt);
+            box.appendChild(dd);
+            return box;
+        }
+
+        function renderCards(info) {
+            el.cards.innerHTML = '';
+            var firstByte = (info.ip >>> 24) & 255;
+            var scope = rangeLabel(info.ip);
+            var scopeCls = scope === '公网地址' ? 'ok' : '';
+
+            el.cards.appendChild(card('网络地址', intToIP(info.network) + '/' + info.prefix, false, { text: 'CIDR', cls: '' }));
+            el.cards.appendChild(card('广播地址', intToIP(info.broadcast), false, { text: info.prefix < 31 ? '末地址' : '无广播概念', cls: info.prefix < 31 ? '' : 'warn' }));
+            el.cards.appendChild(card('子网掩码', intToIP(info.mask) + '（/' + info.prefix + '）', false));
+            el.cards.appendChild(card('反掩码 / 通配符', intToIP((~info.mask) >>> 0), false));
+            el.cards.appendChild(card('可用主机范围', info.total <= 2 ? intToIP(info.network) + ' – ' + intToIP(info.broadcast) : intToIP(info.first) + ' – ' + intToIP(info.last), false, null, true));
+            el.cards.appendChild(card('可用主机数', info.usable.toLocaleString('en-US') + ' 个', true, { text: '共 ' + info.total.toLocaleString('en-US') + ' 个地址', cls: '' }));
+            el.cards.appendChild(card('地址类型', ipClass(firstByte), true, { text: scope, cls: scopeCls }));
+
+            var usableNote = info.prefix >= 31
+                ? (info.prefix === 32 ? '单主机路由' : '点对点链路，两个地址均可用')
+                : '已扣除网络地址与广播地址';
+            el.cards.appendChild(card('说明', usableNote, true));
+            el.summary.textContent = info.ipText + ' · /' + info.prefix + ' · ' + intToIP(info.network) + '/' + info.prefix;
+        }
+
+        function bitsHTML(value, prefix) {
+            var groups = binaryGroups(value).split('.');
+            var bits = groups.join('');
+            var html = '';
+            for (var i = 0; i < 32; i++) {
+                if (i > 0 && i % 8 === 0) html += '<span class="sep">.</span>';
+                html += '<span class="' + (i < prefix ? 'net' : 'host') + '">' + bits.charAt(i) + '</span>';
+            }
+            return html;
+        }
+
+        function renderBinary(info) {
+            var rows = [
+                ['IP 地址', info.ip, ''],
+                ['子网掩码', info.mask, ''],
+                ['网络地址', info.network, ''],
+                ['广播地址', info.broadcast, '']
+            ];
+            var html = '';
+            rows.forEach(function (row) {
+                html += '<div class="binary-row"><span class="k">' + row[0] + '</span><span class="bits">' + bitsHTML(row[1], info.prefix) + '</span></div>';
+            });
+            html += '<div class="legend"><i>前 ' + info.prefix + ' 位为网络位 <span class="net">■</span></i><i>后 ' + (32 - info.prefix) + ' 位为主机位 <span class="host">■</span></i></div>';
+            el.binary.innerHTML = html;
+        }
+
+        function renderSplit(info) {
+            var count = Number(el.splitCount.value);
+            var add = Math.log(count) / Math.LN2;
+            var newPrefix = info.prefix + add;
+            if (newPrefix > 32) {
+                el.split.innerHTML = '<div class="empty">当前网段 /' + info.prefix + ' 太小，无法拆分为 ' + count + ' 个子网</div>';
+                return;
+            }
+
+            var size = Math.pow(2, 32 - newPrefix);
+            var rows = '';
+            for (var i = 0; i < count; i++) {
+                var net = (info.network + i * size) >>> 0;
+                var bc = (net + size - 1) >>> 0;
+                var first = newPrefix >= 31 ? net : net + 1;
+                var last = newPrefix >= 31 ? bc : bc - 1;
+                var hosts = newPrefix >= 31 ? (newPrefix === 32 ? 1 : 2) : size - 2;
+                rows += '<tr><td>' + (i + 1) + '</td><td>' + intToIP(net) + '/' + newPrefix + '</td><td>' + intToIP(first) + ' – ' + intToIP(last) + '</td><td>' + intToIP(bc) + '</td><td>' + hosts + '</td></tr>';
+            }
+
+            el.split.innerHTML = '<div class="split-scroll"><table class="split-table"><thead><tr><th>#</th><th>子网</th><th>可用范围</th><th>广播地址</th><th class="plain">主机数</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+                '<div class="note">拆分后每个子网为 /' + newPrefix + '，共 ' + count + ' 个，每个 ' + size + ' 个地址。</div>';
+        }
+
+        function render() {
+            var info;
+            try {
+                info = parseInput(el.input.value);
+                el.input.classList.remove('error');
+                el.err.textContent = '';
+            } catch (e) {
+                el.input.classList.add('error');
+                el.err.textContent = e.message;
+                el.cards.innerHTML = '';
+                el.binary.innerHTML = '';
+                el.split.innerHTML = '<div class="empty">暂无结果</div>';
+                el.summary.textContent = '';
+                return;
+            }
+
+            renderCards(info);
+            renderBinary(info);
+            renderSplit(info);
+        }
+
+        function renderExamples() {
+            EXAMPLES.forEach(function (item) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'chip';
+                btn.textContent = item;
+                btn.addEventListener('click', function () {
+                    el.input.value = item;
+                    render();
+                });
+                el.examples.appendChild(btn);
+            });
+        }
+
+        el.input.addEventListener('input', render);
+        el.splitCount.addEventListener('change', render);
+
+        document.getElementById('exampleBtn').addEventListener('click', function () {
+            var index = Math.floor(Math.random() * EXAMPLES.length);
+            el.input.value = EXAMPLES[index];
+            render();
+        });
+
+        renderExamples();
+        render();
+    </script>
+</body>
+</html>

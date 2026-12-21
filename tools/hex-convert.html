@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>进制转换 - 工具大全</title>
+    <meta name="description" content="在线进制转换工具，支持 2 到 62 进制互转，包含十六进制、八进制、Base58、Base62 等常用编码，支持大整数、负数与二进制补零、字节序切换。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+    <link rel="stylesheet" href="../assets/common.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px 20px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .header a { color: #fff; text-decoration: none; font-size: 1.2rem; line-height: 1; opacity: .9; }
+        .header a:hover { opacity: 1; }
+        .header h1 { font-size: 1.2rem; font-weight: 500; }
+        .header .sub { margin-left: auto; font-size: .8rem; opacity: .82; }
+
+        .container {
+            max-width: 1120px;
+            margin: 18px auto 32px;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid #e8ecf1;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+            overflow: hidden;
+        }
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 16px;
+            border-bottom: 1px solid #eef1f6;
+            background: #fcfdff;
+        }
+        .panel-head h2 { font-size: .9rem; font-weight: 600; color: #374151; }
+        .stat { font-size: .74rem; color: #98a2b3; font-variant-numeric: tabular-nums; }
+        .panel-body { padding: 16px; }
+
+        /* 输入进制 */
+        .base-tabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .base-tab {
+            padding: 6px 14px;
+            border: 1px solid #e4e9f0;
+            border-radius: 8px;
+            background: #fbfcfe;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: .82rem;
+            cursor: pointer;
+            transition: all .18s;
+        }
+        .base-tab:hover { border-color: #c3ccf5; color: #4c51bf; }
+        .base-tab.active { border-color: #667eea; background: #eef2ff; color: #4c51bf; font-weight: 600; }
+        .base-tabs .select {
+            padding: 6px 10px;
+            border: 1px solid #e4e9f0;
+            border-radius: 8px;
+            background: #fff;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: .82rem;
+            outline: none;
+        }
+
+        /* 数值输入 */
+        .input-wrap { position: relative; }
+        #numInput {
+            width: 100%;
+            min-height: 84px;
+            padding: 14px 16px;
+            border: 1px solid #e4e9f0;
+            border-radius: 11px;
+            background: #fbfcfe;
+            color: #111827;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 1.15rem;
+            line-height: 1.6;
+            letter-spacing: .02em;
+            resize: vertical;
+            outline: none;
+            word-break: break-all;
+            transition: border-color .18s, box-shadow .18s, background .18s;
+        }
+        #numInput:focus { border-color: #8b9bf0; background: #fff; box-shadow: 0 0 0 3px rgba(102,126,234,.14); }
+        #numInput.error { border-color: #f1a3a3; box-shadow: 0 0 0 3px rgba(239,68,68,.1); }
+        .input-error {
+            min-height: 18px;
+            margin-top: 6px;
+            font-size: .78rem;
+            color: #dc2626;
+        }
+
+        .options { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+        .check { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; color: #4b5563; cursor: pointer; }
+        .check input { width: 15px; height: 15px; accent-color: #667eea; }
+        .options .select {
+            padding: 6px 10px;
+            border: 1px solid #e4e9f0;
+            border-radius: 8px;
+            background: #fff;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: .82rem;
+            outline: none;
+        }
+        .options .select:disabled { opacity: .45; }
+        .seg { display: inline-flex; border: 1px solid #e4e9f0; border-radius: 8px; overflow: hidden; }
+        .seg button {
+            padding: 6px 12px;
+            border: none;
+            background: #fff;
+            color: #6b7280;
+            font-family: inherit;
+            font-size: .8rem;
+            cursor: pointer;
+        }
+        .seg button + button { border-left: 1px solid #eef1f6; }
+        .seg button.active { background: #eef2ff; color: #4c51bf; font-weight: 600; }
+        .grow { flex: 1; }
+        .btn {
+            padding: 7px 16px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            font-family: inherit;
+            font-size: .82rem;
+            cursor: pointer;
+            background: #f3f4f6;
+            color: #374151;
+            transition: background .18s, color .18s, border-color .18s;
+        }
+        .btn:hover { background: #e9ecf2; }
+        .btn.primary { background: #4f6ef2; color: #fff; }
+        .btn.primary:hover { background: #4260e0; }
+        .btn.ghost { background: #fff; border-color: #e4e9f0; color: #6b7280; }
+        .btn.ghost:hover { border-color: #c3ccf5; color: #4c51bf; }
+
+        /* 结果表 */
+        .result-table { display: flex; flex-direction: column; }
+        .row {
+            display: grid;
+            grid-template-columns: 190px minmax(0, 1fr) 62px;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            border-bottom: 1px solid #f3f5f9;
+        }
+        .row:last-child { border-bottom: none; }
+        .row:hover { background: #fafbff; }
+        .row .label { display: flex; align-items: baseline; gap: 8px; }
+        .row .label b { font-size: .86rem; color: #374151; font-weight: 600; white-space: nowrap; }
+        .row .label span { font-size: .7rem; color: #9aa4b2; }
+        .row .val {
+            min-width: 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: .92rem;
+            color: #111827;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+        .row .val.bits { letter-spacing: .04em; color: #312e81; }
+        .row .val.empty { color: #c0c7d2; }
+        .copy {
+            padding: 4px 0;
+            border: 1px solid #e4e9f0;
+            border-radius: 6px;
+            background: #fff;
+            color: #8b95a5;
+            font-family: inherit;
+            font-size: .72rem;
+            cursor: pointer;
+        }
+        .copy:hover { border-color: #c3ccf5; color: #4c51bf; background: #f8faff; }
+
+        /* 详情 */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1px;
+            background: #eef1f6;
+        }
+        .detail {
+            background: #fff;
+            padding: 13px 16px;
+        }
+        .detail dt { font-size: .74rem; color: #98a2b3; margin-bottom: 5px; }
+        .detail dd {
+            font-size: .86rem;
+            color: #263041;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            word-break: break-all;
+            line-height: 1.55;
+        }
+        .detail dd.plain { font-family: inherit; }
+        .tag-ok { color: #15803d; }
+        .tag-no { color: #b45309; }
+
+        @media (max-width: 720px) {
+            .header .sub { display: none; }
+            .container { padding: 0 12px; margin: 14px auto 24px; }
+            .panel-body { padding: 13px; }
+            .row { grid-template-columns: 96px minmax(0, 1fr) 52px; gap: 8px; padding: 10px 12px; }
+            .row .label span { display: none; }
+            #numInput { font-size: 1rem; }
+            .options { gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../index.html" aria-label="返回首页">←</a>
+        <h1>进制转换</h1>
+        <span class="sub">大数精确 · 2–62 进制 · 本地计算</span>
+    </div>
+
+    <div class="container">
+        <section class="panel">
+            <div class="panel-head">
+                <h2>输入数值</h2>
+                <span class="stat" id="inputStat">十进制</span>
+            </div>
+            <div class="panel-body">
+                <div class="base-tabs" id="baseTabs">
+                    <button class="base-tab" data-base="2">2 进制</button>
+                    <button class="base-tab" data-base="8">8 进制</button>
+                    <button class="base-tab active" data-base="10">10 进制</button>
+                    <button class="base-tab" data-base="16">16 进制</button>
+                    <button class="base-tab" data-base="36">36 进制</button>
+                    <select class="select" id="moreBase" aria-label="更多进制">
+                        <option value="">更多进制</option>
+                    </select>
+                </div>
+                <div class="input-wrap">
+                    <textarea id="numInput" spellcheck="false" autocomplete="off" placeholder="输入数值，支持负数、0x / 0b / 0o 前缀与下划线分隔">201314</textarea>
+                    <div class="input-error" id="inputError"></div>
+                </div>
+                <div class="options">
+                    <label class="check"><input type="checkbox" id="padEnable"> 二进制补 0 至</label>
+                    <select class="select" id="padLen" disabled>
+                        <option value="8">8 位</option>
+                        <option value="16">16 位</option>
+                        <option value="32" selected>32 位</option>
+                        <option value="64">64 位</option>
+                    </select>
+                    <div class="seg" id="endianSeg">
+                        <button data-endian="big" class="active">大端序</button>
+                        <button data-endian="little">小端序</button>
+                    </div>
+                    <span class="grow"></span>
+                    <button class="btn ghost" id="exampleBtn">示例</button>
+                    <button class="btn ghost" id="clearBtn">清空</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>转换结果</h2>
+                <span class="stat">实时转换，点击右侧按钮复制</span>
+            </div>
+            <div class="result-table" id="resultTable"></div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>数值详情</h2>
+                <span class="stat">补码与整数范围</span>
+            </div>
+            <div class="detail-grid" id="detailGrid"></div>
+        </section>
+    </div>
+
+    <script src="../assets/common.js"></script>
+    <script>
+        var ALPHABETS = {
+            26: 'abcdefghijklmnopqrstuvwxyz',
+            32: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
+            52: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
+            58: '123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ',
+            62: '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        };
+        var STANDARD = '0123456789abcdefghijklmnopqrstuvwxyz';
+
+        var OUTPUT_BASES = [
+            { base: 2, name: '二进制', note: '0-1' },
+            { base: 8, name: '八进制', note: '0-7' },
+            { base: 10, name: '十进制', note: '0-9' },
+            { base: 16, name: '十六进制', note: '0-9 a-f' },
+            { base: 26, name: '26 进制', note: '小写字母' },
+            { base: 32, name: '32 进制', note: '数字+大写，无 ILOU' },
+            { base: 36, name: '36 进制', note: '数字+小写字母' },
+            { base: 52, name: '52 进制', note: '大小写字母' },
+            { base: 58, name: '58 进制', note: 'Base58' },
+            { base: 62, name: '62 进制', note: '数字+大小写字母' }
+        ];
+
+        var MORE_BASES = [
+            { base: 26, label: '26 进制（小写字母）' },
+            { base: 32, label: '32 进制（数字+大写，Crockford）' },
+            { base: 52, label: '52 进制（大小写字母）' },
+            { base: 58, label: '58 进制（Base58）' },
+            { base: 62, label: '62 进制（数字+大小写字母）' }
+        ];
+
+        var state = { base: 10, pad: false, padLen: 32, endian: 'big', value: 0n, hasValue: false };
+
+        var el = {
+            input: document.getElementById('numInput'),
+            error: document.getElementById('inputError'),
+            stat: document.getElementById('inputStat'),
+            table: document.getElementById('resultTable'),
+            detail: document.getElementById('detailGrid'),
+            tabs: document.getElementById('baseTabs'),
+            more: document.getElementById('moreBase'),
+            padEnable: document.getElementById('padEnable'),
+            padLen: document.getElementById('padLen'),
+            endianSeg: document.getElementById('endianSeg')
+        };
+
+        function alphabetFor(base) {
+            if (ALPHABETS[base]) return ALPHABETS[base];
+            return STANDARD.slice(0, base);
+        }
+
+        function baseName(base) {
+            var names = { 2: '二进制', 8: '八进制', 10: '十进制', 16: '十六进制' };
+            return names[base] || base + ' 进制';
+        }
+
+        function parseValue(text, base) {
+            var s = String(text).replace(/[\s_,]/g, '');
+            if (!s) return { empty: true };
+
+            var negative = false;
+            if (s.charAt(0) === '+') {
+                s = s.slice(1);
+            } else if (s.charAt(0) === '-') {
+                negative = true;
+                s = s.slice(1);
+            }
+
+            if (base === 16 && /^0x/i.test(s)) s = s.slice(2);
+            else if (base === 2 && /^0b/i.test(s)) s = s.slice(2);
+            else if (base === 8 && /^0o/i.test(s)) s = s.slice(2);
+            else if (base === 10 && /^0d/i.test(s)) s = s.slice(2);
+
+            if (!s) throw new Error('请输入数值');
+
+            var alpha = alphabetFor(base);
+            var fold = base <= 36 || base === 32;
+            var map = {};
+            for (var i = 0; i < alpha.length; i++) {
+                map[alpha.charAt(i)] = i;
+                if (fold) map[alpha.charAt(i).toUpperCase()] = i;
+            }
+
+            var value = 0n;
+            var bigBase = BigInt(base);
+            for (var k = 0; k < s.length; k++) {
+                var ch = s.charAt(k);
+                var digit = map[ch];
+                if (digit === undefined) {
+                    throw new Error('字符「' + ch + '」不是 ' + base + ' 进制的有效数字');
+                }
+                value = value * bigBase + BigInt(digit);
+            }
+
+            return { empty: false, value: negative ? -value : value };
+        }
+
+        function toBase(value, base) {
+            var negative = value < 0n;
+            var n = negative ? -value : value;
+            var alpha = alphabetFor(base);
+            var bigBase = BigInt(base);
+            var out = '';
+            if (n === 0n) {
+                out = alpha.charAt(0);
+            } else {
+                while (n > 0n) {
+                    out = alpha.charAt(Number(n % bigBase)) + out;
+                    n = n / bigBase;
+                }
+            }
+            return (negative ? '-' : '') + out;
+        }
+
+        function groupBits(binary) {
+            var negative = binary.charAt(0) === '-';
+            var body = negative ? binary.slice(1) : binary;
+            var out = '';
+            for (var i = 0; i < body.length; i++) {
+                if (i > 0 && (body.length - i) % 4 === 0) out += ' ';
+                out += body.charAt(i);
+            }
+            return (negative ? '-' : '') + out;
+        }
+
+        function padBinary(text, bits, endian) {
+            var negative = text.charAt(0) === '-';
+            var body = negative ? text.slice(1) : text;
+            if (body.length < bits) {
+                body = new Array(bits - body.length + 1).join('0') + body;
+            }
+            if (endian === 'little' && body.length % 8 === 0) {
+                var bytes = [];
+                for (var i = 0; i < body.length; i += 8) bytes.push(body.slice(i, i + 8));
+                body = bytes.reverse().join('');
+            }
+            return (negative ? '-' : '') + groupBits(body);
+        }
+
+        function toTwosComplement(value, bits) {
+            var min = -(1n << BigInt(bits - 1));
+            var max = (1n << BigInt(bits - 1)) - 1n;
+            if (value < min || value > max) return null;
+            var mod = 1n << BigInt(bits);
+            var n = value < 0n ? value + mod : value;
+            var hex = n.toString(16);
+            while (hex.length < bits / 4) hex = '0' + hex;
+            return hex;
+        }
+
+        function fitsUnsigned(value, bits) {
+            return value >= 0n && value <= (1n << BigInt(bits)) - 1n;
+        }
+
+        function fitsSigned(value, bits) {
+            return value >= -(1n << BigInt(bits - 1)) && value <= (1n << BigInt(bits - 1)) - 1n;
+        }
+
+        function byteView(value) {
+            var n = value < 0n ? -value : value;
+            var bytes = [];
+            if (n === 0n) bytes.push(0);
+            while (n > 0n) {
+                bytes.unshift(Number(n & 0xffn));
+                n = n >> 8n;
+            }
+            return bytes.map(function (b) {
+                return (b < 16 ? '0' : '') + b.toString(16);
+            }).join(' ');
+        }
+
+        function reverseBytes(hex) {
+            var parts = hex.split(' ');
+            return parts.reverse().join(' ');
+        }
+
+        function setText(node, text, plain) {
+            node.textContent = text;
+            node.className = plain ? 'val plain' : 'val';
+        }
+
+        function renderTable() {
+            el.table.innerHTML = '';
+            OUTPUT_BASES.forEach(function (def) {
+                var row = document.createElement('div');
+                row.className = 'row';
+
+                var label = document.createElement('div');
+                label.className = 'label';
+                var b = document.createElement('b');
+                b.textContent = def.name;
+                var span = document.createElement('span');
+                span.textContent = def.note;
+                label.appendChild(b);
+                label.appendChild(span);
+
+                var val = document.createElement('div');
+                val.className = 'val';
+                val.dataset.base = String(def.base);
+
+                var copy = document.createElement('button');
+                copy.className = 'copy';
+                copy.type = 'button';
+                copy.textContent = '复制';
+                copy.addEventListener('click', function () {
+                    var text = val.dataset.copyText || '';
+                    if (!text) return;
+                    copyText(text, copy, '已复制');
+                });
+
+                row.appendChild(label);
+                row.appendChild(val);
+                row.appendChild(copy);
+                el.table.appendChild(row);
+            });
+        }
+
+        function renderDetails(value) {
+            el.detail.innerHTML = '';
+            var bits = value === 0n ? 1 : (value < 0n ? -value : value).toString(2).length;
+            var signed = [8, 16, 32, 64].map(function (n) {
+                return n + ' 位 ' + (fitsSigned(value, n) ? '可以' : '超出');
+            }).join(' · ');
+            var unsigned = [8, 16, 32, 64].map(function (n) {
+                return n + ' 位 ' + (fitsUnsigned(value, n) ? '可以' : '超出');
+            }).join(' · ');
+
+            var twos = [8, 16, 32, 64].map(function (n) {
+                var hex = toTwosComplement(value, n);
+                return hex ? n + ' 位：0x' + hex : null;
+            }).filter(Boolean);
+
+            var bytesBig = byteView(value);
+            var items = [
+                { k: '占用位数', v: bits + ' 位（不含符号）', plain: true },
+                { k: '有符号整数范围', v: signed, plain: true, cls: true },
+                { k: '无符号整数范围', v: unsigned, plain: true, cls: true },
+                { k: '十六进制字节（大端）', v: bytesBig || '—' },
+                { k: '十六进制字节（小端）', v: bytesBig ? reverseBytes(bytesBig) : '—' },
+                { k: '补码表示', v: twos.length ? twos.join('\n') : '该数值超出 64 位补码范围' }
+            ];
+
+            items.forEach(function (item) {
+                var box = document.createElement('dl');
+                box.className = 'detail';
+                var dt = document.createElement('dt');
+                dt.textContent = item.k;
+                var dd = document.createElement('dd');
+                dd.textContent = item.v;
+                if (item.plain) dd.className = 'plain';
+                if (item.cls) dd.style.fontSize = '.8rem';
+                box.appendChild(dt);
+                box.appendChild(dd);
+                el.detail.appendChild(box);
+            });
+        }
+
+        function update() {
+            var text = el.input.value;
+            var result;
+            try {
+                result = parseValue(text, state.base);
+            } catch (e) {
+                el.input.classList.add('error');
+                el.error.textContent = e.message;
+                state.hasValue = false;
+                renderResults(null);
+                return;
+            }
+
+            el.input.classList.remove('error');
+            el.error.textContent = '';
+            if (result.empty) {
+                state.hasValue = false;
+                renderResults(null);
+                return;
+            }
+
+            state.value = result.value;
+            state.hasValue = true;
+            renderResults(result.value);
+        }
+
+        function renderResults(value) {
+            var nodes = el.table.querySelectorAll('.val');
+            for (var i = 0; i < nodes.length; i++) {
+                var node = nodes[i];
+                var base = Number(node.dataset.base);
+                if (value === null) {
+                    node.textContent = '—';
+                    node.className = 'val empty';
+                    node.dataset.copyText = '';
+                    continue;
+                }
+                var text = toBase(value, base);
+                if (base === 2) {
+                    if (state.pad) {
+                        text = padBinary(text, state.padLen, state.endian);
+                    } else {
+                        text = groupBits(text);
+                    }
+                    node.className = 'val bits' + (value === 0n ? '' : '');
+                } else {
+                    node.className = 'val';
+                }
+                node.textContent = text;
+                node.dataset.copyText = toBase(value, base);
+            }
+
+            if (value === null) {
+                el.detail.innerHTML = '<dl class="detail"><dt>提示</dt><dd class="plain">输入有效的数值后显示位数、整数范围与补码信息。</dd></dl>';
+            } else {
+                renderDetails(value);
+            }
+        }
+
+        function syncBaseUI(base) {
+            var tabs = el.tabs.querySelectorAll('.base-tab');
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.toggle('active', Number(tabs[i].dataset.base) === base);
+            }
+            el.more.value = ALPHABETS[base] ? String(base) : '';
+            el.stat.textContent = baseName(base);
+        }
+
+        function setBase(base, keepValue) {
+            if (keepValue && state.hasValue) {
+                el.input.value = toBase(state.value, base);
+            }
+            state.base = base;
+            syncBaseUI(base);
+            update();
+        }
+
+        function buildMoreOptions() {
+            MORE_BASES.forEach(function (item) {
+                var opt = document.createElement('option');
+                opt.value = String(item.base);
+                opt.textContent = item.label;
+                el.more.appendChild(opt);
+            });
+        }
+
+        el.input.addEventListener('input', function () {
+            var text = el.input.value.trim();
+            var detected = /^0x/i.test(text) ? 16 : /^0b/i.test(text) ? 2 : /^0o/i.test(text) ? 8 : 0;
+            if (detected && detected !== state.base) {
+                state.base = detected;
+                syncBaseUI(detected);
+            }
+            update();
+        });
+
+        el.tabs.addEventListener('click', function (e) {
+            var btn = e.target.closest('.base-tab');
+            if (!btn) return;
+            setBase(Number(btn.dataset.base), true);
+        });
+
+        el.more.addEventListener('change', function () {
+            if (!el.more.value) return;
+            setBase(Number(el.more.value), true);
+        });
+
+        el.padEnable.addEventListener('change', function () {
+            state.pad = el.padEnable.checked;
+            el.padLen.disabled = !state.pad;
+            renderResults(state.hasValue ? state.value : null);
+        });
+
+        el.padLen.addEventListener('change', function () {
+            state.padLen = Number(el.padLen.value);
+            renderResults(state.hasValue ? state.value : null);
+        });
+
+        el.endianSeg.addEventListener('click', function (e) {
+            var btn = e.target.closest('button[data-endian]');
+            if (!btn) return;
+            state.endian = btn.dataset.endian;
+            var all = el.endianSeg.querySelectorAll('button');
+            for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i] === btn);
+            renderResults(state.hasValue ? state.value : null);
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', function () {
+            el.input.value = '';
+            update();
+            el.input.focus();
+        });
+
+        document.getElementById('exampleBtn').addEventListener('click', function () {
+            el.input.value = state.base === 10 ? '201314' : toBase(201314n, state.base);
+            update();
+        });
+
+        buildMoreOptions();
+        renderTable();
+        update();
+    </script>
+</body>
+</html>

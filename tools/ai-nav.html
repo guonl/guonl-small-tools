@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 导航 - 工具大全</title>
+    <meta name="description" content="内嵌 jyshare AI 导航，在线查看主流 AI 工具与模型入口，支持刷新、全屏与在新窗口打开。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+    <link rel="stylesheet" href="../assets/common.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px 20px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 0 0 auto;
+        }
+        .header a { color: #fff; text-decoration: none; font-size: 1.2rem; line-height: 1; opacity: .9; }
+        .header a:hover { opacity: 1; }
+        .header h1 { font-size: 1.2rem; font-weight: 500; }
+        .header .sub { margin-left: auto; font-size: .8rem; opacity: .82; }
+
+        .toolbar {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: #fff;
+            border-bottom: 1px solid #e8ecf1;
+            flex-wrap: wrap;
+        }
+        .url {
+            flex: 1;
+            min-width: 160px;
+            padding: 8px 12px;
+            border: 1px solid #e8ecf1;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #64748b;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: .78rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .btn {
+            padding: 7px 14px;
+            border: 1px solid #e4e9f0;
+            border-radius: 8px;
+            background: #fff;
+            color: #4b5563;
+            font-family: inherit;
+            font-size: .8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: border-color .18s, color .18s, background .18s;
+        }
+        .btn:hover { border-color: #c3ccf5; color: #4c51bf; background: #f8faff; }
+        .btn svg { width: 14px; height: 14px; }
+        .btn.primary { background: #4f6ef2; border-color: #4f6ef2; color: #fff; }
+        .btn.primary:hover { background: #4260e0; color: #fff; }
+
+        .frame-wrap {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            margin: 12px 20px 16px;
+            border: 1px solid #e2e7ef;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+            overflow: hidden;
+        }
+        .frame-wrap:fullscreen { margin: 0; border-radius: 0; border: none; }
+        iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 24px;
+            background: #fff;
+            text-align: center;
+            z-index: 2;
+        }
+        .overlay[hidden] { display: none; }
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #eef1f6;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .overlay p { font-size: .86rem; color: #6b7280; line-height: 1.7; }
+        .overlay .slow { font-size: .78rem; color: #9aa4b2; }
+        .overlay .slow[hidden] { display: none; }
+        .overlay a { color: #4f6ef2; text-decoration: none; }
+        .overlay a:hover { text-decoration: underline; }
+
+        .note {
+            flex: 0 0 auto;
+            padding: 0 20px 12px;
+            font-size: .74rem;
+            color: #98a2b3;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 720px) {
+            .header .sub { display: none; }
+            .toolbar { padding: 8px 12px; gap: 8px; }
+            .url { min-width: 120px; font-size: .72rem; }
+            .frame-wrap { margin: 10px 12px 12px; }
+            .note { padding: 0 12px 10px; }
+            .btn span { display: none; }
+            .btn { padding: 7px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="../index.html" aria-label="返回首页">←</a>
+        <h1>AI 导航</h1>
+        <span class="sub">内嵌页面 · 需要联网</span>
+    </div>
+
+    <div class="toolbar">
+        <span class="url" id="urlText">https://www.jyshare.com/ai/</span>
+        <button class="btn" id="reloadBtn" type="button" title="重新加载">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            <span>刷新</span>
+        </button>
+        <button class="btn" id="fullBtn" type="button" title="全屏显示">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
+            <span>全屏</span>
+        </button>
+        <a class="btn primary" id="openBtn" href="https://www.jyshare.com/ai/" target="_blank" rel="noopener noreferrer" title="在新窗口打开">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path></svg>
+            <span>新窗口打开</span>
+        </a>
+    </div>
+
+    <div class="frame-wrap" id="frameWrap">
+        <div class="overlay" id="overlay">
+            <div class="spinner"></div>
+            <p>正在加载 AI 导航…</p>
+            <p class="slow" id="slowTip" hidden>加载时间较长，可尝试 <a href="https://www.jyshare.com/ai/" target="_blank" rel="noopener noreferrer">在新窗口打开</a>。</p>
+        </div>
+        <iframe id="frame" src="https://www.jyshare.com/ai/" title="AI 导航（jyshare）" loading="eager" referrerpolicy="no-referrer-when-downgrade" allow="clipboard-read; clipboard-write"></iframe>
+    </div>
+
+    <div class="note">页面内容来自第三方站点 jyshare.com，由外部站点提供与维护；若无法显示，请使用「新窗口打开」。</div>
+
+    <script>
+        var AI_URL = 'https://www.jyshare.com/ai/';
+        var frame = document.getElementById('frame');
+        var overlay = document.getElementById('overlay');
+        var slowTip = document.getElementById('slowTip');
+        var wrap = document.getElementById('frameWrap');
+        var slowTimer;
+
+        function startLoading() {
+            overlay.hidden = false;
+            slowTip.hidden = true;
+            clearTimeout(slowTimer);
+            slowTimer = setTimeout(function () {
+                slowTip.hidden = false;
+            }, 8000);
+        }
+
+        function stopLoading() {
+            clearTimeout(slowTimer);
+            overlay.hidden = true;
+        }
+
+        frame.addEventListener('load', stopLoading);
+
+        document.getElementById('reloadBtn').addEventListener('click', function () {
+            startLoading();
+            frame.src = AI_URL + '?_r=' + Date.now();
+        });
+
+        document.getElementById('fullBtn').addEventListener('click', function () {
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+                return;
+            }
+            var request = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
+            if (request) {
+                request.call(wrap).catch(function () {
+                    showToast('当前浏览器不支持全屏显示');
+                });
+            } else {
+                showToast('当前浏览器不支持全屏显示');
+            }
+        });
+
+        startLoading();
+    </script>
+</body>
+</html>

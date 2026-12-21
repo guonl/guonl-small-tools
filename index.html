@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="24 个开发者常用小工具：信息编解码、图片转 Base64、代码美化、海报生成、JSON 格式化、时间戳、正则测试、MD5、二维码等，纯前端本地运行。">
+    <meta name="description" content="31 个开发者常用小工具：AI 导航、进制转换、Crontab 解析、CIDR 计算、HTTP 状态码、代码美化、JSON 格式化、时间戳、正则测试、MD5、二维码等。">
     <title>工具大全 - 开发者实用工具集</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
     <style>
@@ -277,7 +277,7 @@
             <input type="text" class="search-box" id="searchBox" placeholder="搜索工具..." aria-label="搜索工具" autocomplete="off">
             <button type="button" class="search-clear" id="searchClear" aria-label="清空搜索">×</button>
         </div>
-        <p class="search-meta" id="searchMeta">共 24 个工具</p>
+        <p class="search-meta" id="searchMeta">共 31 个工具</p>
     </div>
 
     <div class="container">
@@ -313,6 +313,20 @@
                     <div class="card-desc">JS、CSS、HTML、XML、SQL 代码一键格式化，自动缩进并语法高亮，支持导入文件</div>
                 </a>
 
+                <a href="tools/hex-convert.html" class="card" data-keywords="进制 转换 二进制 八进制 十进制 十六进制 base58 base62 大数">
+                    <span class="card-tag tag-blue">进制</span>
+                    <div class="card-icon icon-blue">🔢</div>
+                    <div class="card-title">进制转换</div>
+                    <div class="card-desc">2–62 进制实时互转，支持大整数、负数、二进制补零与字节序，含 Base58/Base62</div>
+                </a>
+
+                <a href="tools/crontab.html" class="card" data-keywords="crontab cron 定时 表达式 执行时间 调度 任务">
+                    <span class="card-tag tag-purple">定时</span>
+                    <div class="card-icon icon-purple">⏱️</div>
+                    <div class="card-title">Crontab 解析</div>
+                    <div class="card-desc">解析 Linux / Spring cron 表达式，中文说明并列出未来 10 次执行时间</div>
+                </a>
+
                 <a href="tools/compare.html" class="card" data-keywords="对照 默写 代码 对比 compare">
                     <span class="card-tag tag-purple">代码</span>
                     <div class="card-icon icon-purple">📝</div>
@@ -332,6 +346,13 @@
                     <div class="card-icon icon-cyan">🖼️</div>
                     <div class="card-title">图片转 Base64</div>
                     <div class="card-desc">上传、拖拽或粘贴图片生成 DataURI / Base64，支持在线地址与反向还原图片</div>
+                </a>
+
+                <a href="tools/image-compress.html" class="card" data-keywords="图片 压缩 compressor 缩小 体积 质量 webp jpeg png 批量 缩放 尺寸">
+                    <span class="card-tag tag-cyan">图片</span>
+                    <div class="card-icon icon-cyan">🗜️</div>
+                    <div class="card-title">图片压缩</div>
+                    <div class="card-desc">批量压缩图片体积，支持格式转换、质量调节、最长边缩放与 PNG 调色板压缩，一键打包下载</div>
                 </a>
 
                 <a href="tools/uuid.html" class="card" data-keywords="uuid guid 生成器 唯一标识">
@@ -395,6 +416,13 @@
                     <div class="card-title">大小写转换</div>
                     <div class="card-desc">支持大小写、驼峰命名、下划线命名、中划线命名转换</div>
                 </a>
+
+                <a href="tools/daxie.html" class="card" data-keywords="人民币 大写 金额 数字 转换 千分位 财务">
+                    <span class="card-tag tag-pink">金额</span>
+                    <div class="card-icon icon-pink">💰</div>
+                    <div class="card-title">数字转人民币大写</div>
+                    <div class="card-desc">金额转壹贰叁角分大写，附中文读法与千分位格式，支持负数与大额数字</div>
+                </a>
             </div>
         </div>
 
@@ -429,6 +457,20 @@
                     <div class="card-title">二维码生成</div>
                     <div class="card-desc">在线生成二维码，支持自定义尺寸和容错率，可下载图片</div>
                 </a>
+
+                <a href="tools/cidr.html" class="card" data-keywords="cidr 子网 掩码 ipv4 网络地址 广播地址 计算 划分">
+                    <span class="card-tag tag-cyan">网络</span>
+                    <div class="card-icon icon-cyan">📡</div>
+                    <div class="card-title">CIDR 子网计算</div>
+                    <div class="card-desc">IP/掩码换算网络地址、广播地址、可用范围与主机数，支持子网拆分</div>
+                </a>
+
+                <a href="tools/http-code.html" class="card" data-keywords="http 状态码 status code 404 500 301 重定向">
+                    <span class="card-tag tag-orange">查询</span>
+                    <div class="card-icon icon-orange">🚦</div>
+                    <div class="card-title">HTTP 状态码</div>
+                    <div class="card-desc">1xx–5xx 状态码速查，中英文名称与常见场景，支持搜索筛选与复制</div>
+                </a>
             </div>
         </div>
 
@@ -436,6 +478,13 @@
         <div class="category">
             <h2 class="category-title">网站工具</h2>
             <div class="cards-grid">
+                <a href="tools/ai-nav.html" class="card" data-keywords="ai 导航 大模型 chatgpt deepseek kimi 智能体 工具集 内嵌">
+                    <span class="card-tag tag-purple">导航</span>
+                    <div class="card-icon icon-purple">🧭</div>
+                    <div class="card-title">AI 导航</div>
+                    <div class="card-desc">内嵌 jyshare AI 导航，集中查看热门 AI 工具、智能体与创作平台，支持刷新与全屏</div>
+                </a>
+
                 <a href="tools/sitemap.html" class="card" data-keywords="sitemap 链接 提取 xml">
                     <span class="card-tag tag-yellow">提取</span>
                     <div class="card-icon icon-yellow">🗺️</div>
