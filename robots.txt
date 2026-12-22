@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /.tmp/
+Disallow: /.claude/
+Disallow: /.agent-browser/
+
+Sitemap: https://tools.guonl.cn/sitemap.xml

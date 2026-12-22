@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="31 个开发者常用小工具：AI 导航、进制转换、Crontab 解析、CIDR 计算、HTTP 状态码、代码美化、JSON 格式化、时间戳、正则测试、MD5、二维码等。">
-    <title>工具大全 - 开发者实用工具集</title>
+    <meta name="description" content="工具大全收录 31 个免费在线开发者工具：JSON 格式化、时间戳转换、进制转换、Crontab 解析、正则测试、图片压缩、Base64 编解码等，纯前端运行、打开即用、数据不上传。">
+    <title>在线开发者工具大全 - 31 个免费小工具（JSON/时间戳/图片压缩）</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
     <style>
         * {
@@ -264,7 +264,516 @@
                 grid-template-columns: 1fr;
             }
         }
+
+/* seo:intro-css-start */
+        .seo-intro {
+            max-width: 1400px;
+            margin: 8px auto 0;
+            padding: 0 20px;
+        }
+        .seo-panel {
+            background: #fff;
+            border: 1px solid #e8ecf1;
+            border-radius: 16px;
+            padding: 40px 44px 36px;
+        }
+        .seo-head {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .seo-eyebrow {
+            margin: 0;
+            font-size: 0.72rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #9aa3b2;
+        }
+        .seo-intro h2 {
+            margin: 0;
+            font-size: 1.45rem;
+            font-weight: 600;
+            color: #2b3240;
+            letter-spacing: 0.01em;
+        }
+        .seo-lead {
+            margin: 0;
+            max-width: 92ch;
+            font-size: 1rem;
+            line-height: 1.95;
+            color: #4c5563;
+        }
+        .seo-lead strong {
+            color: #4f5bd5;
+            font-weight: 600;
+        }
+        .seo-stats {
+            display: flex;
+            flex-wrap: wrap;
+            list-style: none;
+            margin: 10px 0 0;
+            padding: 0;
+        }
+        .seo-stats li {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            padding: 0 26px;
+            border-left: 1px solid #edf0f5;
+        }
+        .seo-stats li:first-child {
+            padding-left: 0;
+            border-left: 0;
+        }
+        .seo-stats strong {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #3d4655;
+            font-variant-numeric: tabular-nums;
+        }
+        .seo-stats span {
+            font-size: 0.85rem;
+            color: #8b95a5;
+        }
+        .seo-note {
+            margin: 22px 0 0;
+            padding-top: 20px;
+            border-top: 1px solid #f0f2f6;
+            font-size: 0.94rem;
+            line-height: 1.95;
+            color: #6b7381;
+        }
+        .seo-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 34px 0 14px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #2b3240;
+        }
+        .seo-title::before {
+            content: '';
+            width: 3px;
+            height: 15px;
+            border-radius: 2px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+        }
+        .seo-index {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .seo-cat {
+            padding: 16px 18px;
+            background: #f8fafc;
+            border: 1px solid #eef1f6;
+            border-radius: 12px;
+        }
+        .seo-cat-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .seo-cat-head span {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #3d4655;
+        }
+        .seo-cat-head em {
+            padding: 1px 8px;
+            font-size: 0.72rem;
+            font-style: normal;
+            color: #8b95a5;
+            background: #fff;
+            border: 1px solid #e6eaf1;
+            border-radius: 999px;
+        }
+        .seo-cat-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .seo-cat-links a {
+            padding: 4px 11px;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            color: #5a6371;
+            text-decoration: none;
+            background: #fff;
+            border: 1px solid #e6eaf1;
+            border-radius: 999px;
+            transition: all 0.18s ease;
+        }
+        .seo-cat-links a:hover {
+            color: #4f5bd5;
+            background: #f4f5fe;
+            border-color: #c7cdf5;
+        }
+        .seo-intro .faq { margin: 0; }
+        .seo-intro .faq-item {
+            padding: 14px 0;
+            border-bottom: 1px dashed #e9edf3;
+        }
+        .seo-intro .faq-item:first-child { padding-top: 2px; }
+        .seo-intro .faq-item:last-child {
+            padding-bottom: 0;
+            border-bottom: 0;
+        }
+        .seo-intro .faq dt {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: #394252;
+        }
+        .seo-intro .faq dt::before {
+            content: '问';
+            display: inline-grid;
+            place-items: center;
+            width: 20px;
+            height: 20px;
+            flex: none;
+            font-size: 0.68rem;
+            font-weight: 500;
+            color: #4f5bd5;
+            background: #eef0fd;
+            border-radius: 6px;
+        }
+        .seo-intro .faq dd {
+            margin: 6px 0 0 28px;
+            font-size: 0.9rem;
+            line-height: 1.9;
+            color: #6b7381;
+        }
+        @media (max-width: 768px) {
+            .seo-intro { padding: 0 14px; }
+            .seo-panel { padding: 26px 20px 24px; border-radius: 14px; }
+            .seo-intro h2 { font-size: 1.28rem; }
+            .seo-lead { font-size: 0.95rem; }
+            .seo-stats {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+                margin-top: 12px;
+            }
+            .seo-stats li {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+                padding: 0;
+                border-left: 0;
+            }
+            .seo-stats strong { font-size: 1.08rem; }
+            .seo-stats span { font-size: 0.78rem; }
+            .seo-index { grid-template-columns: 1fr; gap: 12px; }
+            .seo-title { margin: 26px 0 12px; }
+            .seo-intro .faq dd { margin-left: 28px; }
+        }
+        /* seo:intro-css-end */
     </style>
+
+    <!-- seo:start -->
+    <link rel="canonical" href="https://tools.guonl.cn/">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="keywords" content="在线工具,开发者工具,程序员工具箱,JSON格式化,时间戳转换,进制转换,正则测试,图片压缩,Base64,Crontab,CIDR">
+    <meta name="author" content="工具大全">
+    <meta name="theme-color" content="#667eea">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="工具大全">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:title" content="在线开发者工具大全 - 31 个免费小工具（JSON/时间戳/图片压缩）">
+    <meta property="og:description" content="工具大全收录 31 个免费在线开发者工具：JSON 格式化、时间戳转换、进制转换、Crontab 解析、正则测试、图片压缩、Base64 编解码等，纯前端运行、打开即用、数据不上传。">
+    <meta property="og:url" content="https://tools.guonl.cn/">
+    <meta property="og:image" content="https://tools.guonl.cn/assets/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="工具大全 - 31 个免费在线开发者工具">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="在线开发者工具大全 - 31 个免费小工具（JSON/时间戳/图片压缩）">
+    <meta name="twitter:description" content="工具大全收录 31 个免费在线开发者工具：JSON 格式化、时间戳转换、进制转换、Crontab 解析、正则测试、图片压缩、Base64 编解码等，纯前端运行、打开即用、数据不上传。">
+    <meta name="twitter:image" content="https://tools.guonl.cn/assets/og-cover.png">
+    <!-- seo:end -->
+    <link rel="alternate icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://tools.guonl.cn/#website",
+          "name": "工具大全",
+          "alternateName": "在线开发者工具集",
+          "url": "https://tools.guonl.cn/",
+          "description": "工具大全收录 31 个免费在线开发者工具：JSON 格式化、时间戳转换、进制转换、Crontab 解析、正则测试、图片压缩、Base64 编解码等，纯前端运行、打开即用、数据不上传。",
+          "inLanguage": "zh-CN",
+          "publisher": {
+            "@id": "https://tools.guonl.cn/#organization"
+          }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://tools.guonl.cn/#organization",
+          "name": "工具大全",
+          "url": "https://tools.guonl.cn/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://tools.guonl.cn/assets/og-cover.png",
+            "width": 1200,
+            "height": 630
+          }
+        },
+        {
+          "@type": "CollectionPage",
+          "@id": "https://tools.guonl.cn/#collection",
+          "name": "在线开发者工具大全",
+          "url": "https://tools.guonl.cn/",
+          "isPartOf": {
+            "@id": "https://tools.guonl.cn/#website"
+          },
+          "inLanguage": "zh-CN",
+          "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": 31,
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "JSON 格式化",
+                "url": "https://tools.guonl.cn/tools/json-formatter.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "时间戳转换",
+                "url": "https://tools.guonl.cn/tools/timestamp.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "信息编解码",
+                "url": "https://tools.guonl.cn/tools/codec.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 4,
+                "name": "代码美化",
+                "url": "https://tools.guonl.cn/tools/code-beautify.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 5,
+                "name": "进制转换",
+                "url": "https://tools.guonl.cn/tools/hex-convert.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 6,
+                "name": "Crontab 解析",
+                "url": "https://tools.guonl.cn/tools/crontab.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 7,
+                "name": "对照默写本",
+                "url": "https://tools.guonl.cn/tools/compare.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 8,
+                "name": "Base64 加解密",
+                "url": "https://tools.guonl.cn/tools/base64.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 9,
+                "name": "图片转 Base64",
+                "url": "https://tools.guonl.cn/tools/image-base64.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 10,
+                "name": "图片压缩",
+                "url": "https://tools.guonl.cn/tools/image-compress.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 11,
+                "name": "UUID 生成器",
+                "url": "https://tools.guonl.cn/tools/uuid.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 12,
+                "name": "MD5 加密",
+                "url": "https://tools.guonl.cn/tools/md5.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 13,
+                "name": "URL 编解码",
+                "url": "https://tools.guonl.cn/tools/url-encode.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 14,
+                "name": "正则表达式测试",
+                "url": "https://tools.guonl.cn/tools/regex.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 15,
+                "name": "中文/Unicode 转换",
+                "url": "https://tools.guonl.cn/tools/unicode.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 16,
+                "name": "全角半角转换",
+                "url": "https://tools.guonl.cn/tools/fullhalf.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 17,
+                "name": "文本对比",
+                "url": "https://tools.guonl.cn/tools/text-diff.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 18,
+                "name": "大小写转换",
+                "url": "https://tools.guonl.cn/tools/case-convert.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 19,
+                "name": "数字转人民币大写",
+                "url": "https://tools.guonl.cn/tools/daxie.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 20,
+                "name": "短链接打开",
+                "url": "https://tools.guonl.cn/tools/shorturl.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 21,
+                "name": "批量请求",
+                "url": "https://tools.guonl.cn/tools/batch-request.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 22,
+                "name": "IP 查询",
+                "url": "https://tools.guonl.cn/tools/ip-query.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 23,
+                "name": "二维码生成",
+                "url": "https://tools.guonl.cn/tools/qr-code.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 24,
+                "name": "CIDR 子网计算",
+                "url": "https://tools.guonl.cn/tools/cidr.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 25,
+                "name": "HTTP 状态码",
+                "url": "https://tools.guonl.cn/tools/http-code.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 26,
+                "name": "AI 导航",
+                "url": "https://tools.guonl.cn/tools/ai-nav.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 27,
+                "name": "Sitemap 链接提取",
+                "url": "https://tools.guonl.cn/tools/sitemap.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 28,
+                "name": "HTML 链接提取",
+                "url": "https://tools.guonl.cn/tools/html-link.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 29,
+                "name": "密码生成器",
+                "url": "https://tools.guonl.cn/tools/password.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 30,
+                "name": "颜色选择器",
+                "url": "https://tools.guonl.cn/tools/color-picker.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 31,
+                "name": "海报快速生成",
+                "url": "https://tools.guonl.cn/tools/poster.html"
+              }
+            ]
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://tools.guonl.cn/#faq",
+          "isPartOf": {
+            "@id": "https://tools.guonl.cn/#website"
+          },
+          "inLanguage": "zh-CN",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "这些在线工具需要付费吗？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "全部免费，无需注册登录。所有工具打开页面即可使用，不限制使用次数。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "上传的文件或文本会被保存吗？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "不会。除 IP 查询、二维码生成、AI 导航等需要联网的工具外，格式化、编解码、图片压缩等均在浏览器本地完成，文件不会上传到服务器。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "可以离线使用吗？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "可以。把整个项目下载到本地后，直接打开 index.html 即可使用全部本地工具，无需安装任何依赖。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "手机上能用吗？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "可以。页面做了响应式适配，手机与平板浏览器均可正常使用，图片压缩等工具也支持移动端选择相册图片。"
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
 <body>
     <div class="header">
@@ -528,8 +1037,54 @@
         </div>
     </div>
 
+
+        <!-- seo:intro-start -->
+        <section class="seo-intro" aria-label="关于工具大全">
+            <div class="seo-panel">
+                <header class="seo-head">
+                    <p class="seo-eyebrow">About the toolbox</p>
+                    <h2>关于工具大全</h2>
+                    <p class="seo-lead">免费的在线开发者工具箱，收录 <strong>31</strong> 个常用小工具，覆盖 JSON 格式化、时间戳转换、进制转换、Crontab 解析、正则表达式测试、CIDR 子网计算、图片压缩、Base64 编解码、文本对比、二维码生成等日常开发场景。</p>
+                    <ul class="seo-stats">
+                        <li><strong>31</strong><span>个在线工具</span></li>
+                        <li><strong>0</strong><span>次注册 / 上传</span></li>
+                        <li><strong>100%</strong><span>浏览器本地运算</span></li>
+                    </ul>
+                </header>
+                <p class="seo-note">所有工具均为纯前端实现，在浏览器本地完成计算，文件与文本不会上传到服务器；无需注册登录，打开页面即可使用，也可以下载后离线运行。</p>
+                <h3 class="seo-title">全部工具索引</h3>
+                <div class="seo-index">
+                <div class="seo-cat">
+                    <div class="seo-cat-head"><span>编程开发</span><em>14</em></div>
+                    <div class="seo-cat-links"><a href="tools/json-formatter.html">JSON 格式化</a><a href="tools/timestamp.html">时间戳转换</a><a href="tools/codec.html">信息编解码</a><a href="tools/code-beautify.html">代码美化</a><a href="tools/hex-convert.html">进制转换</a><a href="tools/crontab.html">Crontab 解析</a><a href="tools/compare.html">对照默写本</a><a href="tools/base64.html">Base64 加解密</a><a href="tools/image-base64.html">图片转 Base64</a><a href="tools/image-compress.html">图片压缩</a><a href="tools/uuid.html">UUID 生成器</a><a href="tools/md5.html">MD5 加密</a><a href="tools/url-encode.html">URL 编解码</a><a href="tools/regex.html">正则表达式测试</a></div>
+                </div>
+                <div class="seo-cat">
+                    <div class="seo-cat-head"><span>文本处理</span><em>5</em></div>
+                    <div class="seo-cat-links"><a href="tools/unicode.html">中文/Unicode 转换</a><a href="tools/fullhalf.html">全角半角转换</a><a href="tools/text-diff.html">文本对比</a><a href="tools/case-convert.html">大小写转换</a><a href="tools/daxie.html">数字转人民币大写</a></div>
+                </div>
+                <div class="seo-cat">
+                    <div class="seo-cat-head"><span>网络工具</span><em>6</em></div>
+                    <div class="seo-cat-links"><a href="tools/shorturl.html">短链接打开</a><a href="tools/batch-request.html">批量请求</a><a href="tools/ip-query.html">IP 查询</a><a href="tools/qr-code.html">二维码生成</a><a href="tools/cidr.html">CIDR 子网计算</a><a href="tools/http-code.html">HTTP 状态码</a></div>
+                </div>
+                <div class="seo-cat">
+                    <div class="seo-cat-head"><span>网站工具</span><em>6</em></div>
+                    <div class="seo-cat-links"><a href="tools/ai-nav.html">AI 导航</a><a href="tools/sitemap.html">Sitemap 链接提取</a><a href="tools/html-link.html">HTML 链接提取</a><a href="tools/password.html">密码生成器</a><a href="tools/color-picker.html">颜色选择器</a><a href="tools/poster.html">海报快速生成</a></div>
+                </div>
+                </div>
+                <h3 class="seo-title">常见问题</h3>
+                <dl class="faq">
+                    <div class="faq-item"><dt>这些在线工具需要付费吗？</dt><dd>全部免费，无需注册登录。所有工具打开页面即可使用，不限制使用次数。</dd></div>
+                    <div class="faq-item"><dt>上传的文件或文本会被保存吗？</dt><dd>不会。除 IP 查询、二维码生成、AI 导航等需要联网的工具外，格式化、编解码、图片压缩等均在浏览器本地完成，文件不会上传到服务器。</dd></div>
+                    <div class="faq-item"><dt>可以离线使用吗？</dt><dd>可以。把整个项目下载到本地后，直接打开 index.html 即可使用全部本地工具，无需安装任何依赖。</dd></div>
+                    <div class="faq-item"><dt>手机上能用吗？</dt><dd>可以。页面做了响应式适配，手机与平板浏览器均可正常使用，图片压缩等工具也支持移动端选择相册图片。</dd></div>
+                </dl>
+            </div>
+        </section>
+        <!-- seo:intro-end -->
     <div class="footer">
         <p>工具大全 - 让开发更高效</p>
+    
+        <p style="font-size: 0.85rem; margin-top: 8px; opacity: 0.85;">共 31 个工具 · 持续更新中 · 最后更新 2026-12-22</p>
     </div>
 
     <script>

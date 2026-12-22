@@ -10,6 +10,7 @@
 - **统一体验**：共用 `assets/common.css`（Toast、网络提示）与 `assets/common.js`（`showToast`、`copyText`）保持一致的主题配色与复制反馈
 - **响应式**：桌面、平板与手机（≤ 390px）均可正常使用
 - **可搜索**：首页支持按名称、分类、关键词实时过滤，`/` 聚焦搜索框，`Esc` 清空
+- **利于收录**：每页独立 canonical、Open Graph、JSON-LD 结构化数据，配套 `sitemap.xml` 与 `robots.txt`
 
 ## 快速开始
 
@@ -80,14 +81,21 @@ python3 -m http.server 8000
 
 ```
 guonl-small-tools/
-├── index.html            # 首页：分类卡片、搜索、统计
+├── index.html            # 首页：分类卡片、搜索、工具索引、常见问题
 ├── assets/
-│   ├── common.css        # 全站共用样式（Toast、复制按钮等）
-│   └── common.js         # 全站共用脚本（showToast、copyText）
+│   ├── common.css        # 全站共用样式（Toast、网络提示）
+│   ├── common.js         # 全站共用脚本（showToast、copyText）
+│   ├── favicon.svg       # 站点图标
+│   ├── apple-touch-icon.png
+│   └── og-cover.png      # 社交分享封面（1200×630）
 ├── tools/                # 每个工具一个自包含 HTML
 │   ├── json-formatter.html
 │   ├── image-compress.html
 │   └── ...
+├── scripts/
+│   └── seo-build.js      # 批量生成/刷新全站 SEO 元数据与 sitemap
+├── robots.txt
+├── sitemap.xml
 ├── LICENSE               # Apache License 2.0
 └── README.md
 ```
@@ -110,12 +118,31 @@ guonl-small-tools/
 ```
 
 3. 同步更新首页统计：`<meta name="description">` 与 `<p class="search-meta" id="searchMeta">共 N 个工具</p>` 中的数量。
+4. 在 `scripts/seo-build.js` 的 `pages` 中补充该页面的标题、描述、关键词与分类，然后运行 `node scripts/seo-build.js`，自动写入 canonical、Open Graph、结构化数据、相关工具页脚，并刷新 `sitemap.xml`。
 
 约定：
 
 - 不引入外部 CDN / 框架，保持零依赖
 - 页面 `title`、`meta description` 使用「工具名 - 工具大全」与简述中文描述
 - 移动端需验证 390px 宽度下无横向滚动
+
+## SEO 与搜索引擎收录
+
+站点已按 `https://tools.guonl.cn` 做全站 SEO 配置，重新构建时运行 `node scripts/seo-build.js` 即可批量刷新。
+
+- **基础元数据**：每页独立 `title`、`description`、`keywords`、`canonical`、`robots`（允许大图摘要）、`theme-color`、`lang="zh-CN"`
+- **社交分享**：`og:type / og:title / og:description / og:url / og:image`（1200×630 封面）、`twitter:card = summary_large_image`
+- **结构化数据（JSON-LD）**：首页为 `WebSite` + `Organization` + `CollectionPage`（含 31 个工具的 `ItemList`）+ `FAQPage`；每个工具页为 `WebApplication`（免费、`applicationCategory`、发布方）+ `BreadcrumbList`
+- **站点地图**：`sitemap.xml` 收录首页与全部工具页，`lastmod` 随构建更新；`robots.txt` 放行全站、屏蔽开发目录并声明 Sitemap
+- **内容与内链**：首页新增「关于工具大全」「全部工具索引」「常见问题」可见内容，每个工具页底部增加同分类「相关工具」链接；卡片与索引链接互为内链
+- **图标**：`assets/favicon.svg` 与 `assets/apple-touch-icon.png`，便于搜索结果展示站点图标
+
+发布后建议：
+
+1. 在 [Google Search Console](https://search.google.com/search-console) 与 [Bing Webmaster Tools](https://www.bing.com/webmasters) 添加站点并提交 `https://tools.guonl.cn/sitemap.xml`
+2. 国内可同时在[百度搜索资源平台](https://ziyuan.baidu.com/)提交站点与 sitemap
+3. 用 [Rich Results Test](https://search.google.com/test/rich-results) 校验结构化数据，用 `site:tools.guonl.cn` 观察收录情况
+4. 若更换域名，只需修改 `scripts/seo-build.js` 中的 `BASE` 常量后重新构建
 
 ## 技术说明
 
